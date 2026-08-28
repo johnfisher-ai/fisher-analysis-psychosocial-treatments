@@ -51,7 +51,9 @@ def fig_attrition():
 
 def fig_lsmeans():
     i6 = next(x for x in A["interactions"] if x["month"] == 6)
-    rows = [(f"{c['arm']}  {c['gender'][:1]} {c['race'][:12]}  n={c['n']}",
+    # Abbreviate deliberately rather than slicing: a truncated word reads as a typo.
+    SHORT = {"Caucasian": "Cauc.", "Non-Caucasian": "Non-Cauc."}
+    rows = [(f"{c['arm']}  {c['gender'][:1]}  {SHORT.get(c['race'], c['race'])}  n={c['n']}",
              c["lsmean"], c["lcl"], c["ucl"], False) for c in i6["lsmeans"]]
     return chart.forest(rows,
         "Every subgroup at month 6, with the patients behind it",
