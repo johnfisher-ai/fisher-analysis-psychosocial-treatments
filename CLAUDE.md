@@ -48,7 +48,8 @@ statistics and plots of fitted values are fine. Anything that could return a row
 
 The source SAS program contains two `proc print` statements that would print 30
 patient rows each. **Both are commented out**, and the executed output carries no patient
-rows: `PATNO` appears once in 83 pages, as a `PROC MIXED` Subject Effect label. If either
+rows: the identifier column appears once in 83 pages, as a `PROC MIXED` Subject Effect
+label. If either
 is ever uncommented, the resulting output is not publishable. Check before committing any
 new output, on every page, not just the first.
 
