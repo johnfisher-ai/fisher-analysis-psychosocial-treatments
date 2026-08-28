@@ -1,0 +1,782 @@
+{
+ "n_randomized": 487,
+ "months": [
+  3,
+  6
+ ],
+ "arms": [
+  "IDC+GDC",
+  "CT+GDC",
+  "SE+GDC",
+  "GDC"
+ ],
+ "reference_arm": "GDC",
+ "attrition": [
+  {
+   "month": 3,
+   "n": 292,
+   "by_arm": [
+    {
+     "arm": "IDC+GDC",
+     "randomized": 121,
+     "analysed": 68,
+     "pct": 56.2
+    },
+    {
+     "arm": "CT+GDC",
+     "randomized": 119,
+     "analysed": 74,
+     "pct": 62.2
+    },
+    {
+     "arm": "SE+GDC",
+     "randomized": 124,
+     "analysed": 71,
+     "pct": 57.3
+    },
+    {
+     "arm": "GDC",
+     "randomized": 123,
+     "analysed": 79,
+     "pct": 64.2
+    }
+   ],
+   "chi2": 2.269,
+   "p": 0.518551818315814
+  },
+  {
+   "month": 6,
+   "n": 329,
+   "by_arm": [
+    {
+     "arm": "IDC+GDC",
+     "randomized": 121,
+     "analysed": 76,
+     "pct": 62.8
+    },
+    {
+     "arm": "CT+GDC",
+     "randomized": 119,
+     "analysed": 86,
+     "pct": 72.3
+    },
+    {
+     "arm": "SE+GDC",
+     "randomized": 124,
+     "analysed": 84,
+     "pct": 67.7
+    },
+    {
+     "arm": "GDC",
+     "randomized": 123,
+     "analysed": 83,
+     "pct": 67.5
+    }
+   ],
+   "chi2": 2.452,
+   "p": 0.48406907540308153
+  }
+ ],
+ "ancova": [
+  {
+   "month": 3,
+   "n": 292,
+   "r2": 0.3429,
+   "adj_r2": 0.3338,
+   "F": 37.45,
+   "model_p": 3.361692781505564e-25,
+   "tx_p": 0.011012773136059868,
+   "baseline_p": 1.4756258006539958e-26,
+   "contrasts": [
+    {
+     "arm": "CT+GDC",
+     "diff": -1.06,
+     "lcl": -3.36,
+     "ucl": 1.239,
+     "p": 0.364832373360111
+    },
+    {
+     "arm": "IDC+GDC",
+     "diff": 2.505,
+     "lcl": 0.155,
+     "ucl": 4.856,
+     "p": 0.036803845972257124
+    },
+    {
+     "arm": "SE+GDC",
+     "diff": -1.074,
+     "lcl": -3.398,
+     "ucl": 1.251,
+     "p": 0.36398873295840006
+    }
+   ],
+   "reported_tx_p": 0.011,
+   "reported_F": 37.45,
+   "reported_r2": 0.343,
+   "shapiro_ancova_W": 0.9921,
+   "shapiro_ancova_p": 0.12380018862219605,
+   "shapiro_nocov_W": 0.9937,
+   "shapiro_nocov_p": 0.26679905214973804,
+   "n_nocov": 292,
+   "levene_p": 0.29960886695079886,
+   "arm_means": [
+    {
+     "arm": "CT+GDC",
+     "n": 74,
+     "mean": 48.78,
+     "sd": 8.96
+    },
+    {
+     "arm": "GDC",
+     "n": 79,
+     "mean": 49.49,
+     "sd": 9.78
+    },
+    {
+     "arm": "IDC+GDC",
+     "n": 68,
+     "mean": 52.06,
+     "sd": 7.46
+    },
+    {
+     "arm": "SE+GDC",
+     "n": 71,
+     "mean": 48.69,
+     "sd": 8.62
+    }
+   ]
+  },
+  {
+   "month": 6,
+   "n": 329,
+   "r2": 0.2523,
+   "adj_r2": 0.2431,
+   "F": 27.34,
+   "model_p": 1.4565604895973376e-19,
+   "tx_p": 0.25803675603072845,
+   "baseline_p": 1.2403693563652648e-21,
+   "contrasts": [
+    {
+     "arm": "CT+GDC",
+     "diff": -1.433,
+     "lcl": -3.784,
+     "ucl": 0.917,
+     "p": 0.23120788346390891
+    },
+    {
+     "arm": "IDC+GDC",
+     "diff": 0.353,
+     "lcl": -2.073,
+     "ucl": 2.779,
+     "p": 0.7747455553730961
+    },
+    {
+     "arm": "SE+GDC",
+     "diff": -1.633,
+     "lcl": -3.997,
+     "ucl": 0.732,
+     "p": 0.1753730789629527
+    }
+   ],
+   "reported_tx_p": 0.258,
+   "reported_F": 27.34,
+   "reported_r2": 0.252,
+   "shapiro_ancova_W": 0.9953,
+   "shapiro_ancova_p": 0.42848533550079687,
+   "shapiro_nocov_W": 0.987,
+   "shapiro_nocov_p": 0.004651519797830178,
+   "n_nocov": 329,
+   "levene_p": 0.37099850591709915,
+   "arm_means": [
+    {
+     "arm": "CT+GDC",
+     "n": 86,
+     "mean": 48.17,
+     "sd": 9.39
+    },
+    {
+     "arm": "GDC",
+     "n": 83,
+     "mean": 49.36,
+     "sd": 9.36
+    },
+    {
+     "arm": "IDC+GDC",
+     "n": 76,
+     "mean": 50.04,
+     "sd": 8.6
+    },
+    {
+     "arm": "SE+GDC",
+     "n": 84,
+     "mean": 48.04,
+     "sd": 8.28
+    }
+   ]
+  }
+ ],
+ "interactions": [
+  {
+   "lsmeans": [
+    {
+     "arm": "GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 9,
+     "lsmean": 46.07,
+     "lcl": 41.28,
+     "ucl": 50.86
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 9,
+     "lsmean": 46.24,
+     "lcl": 41.46,
+     "ucl": 51.03
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 8,
+     "lsmean": 47.36,
+     "lcl": 42.29,
+     "ucl": 52.43
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 21,
+     "lsmean": 47.38,
+     "lcl": 44.25,
+     "ucl": 50.52
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 34,
+     "lsmean": 48.79,
+     "lcl": 46.33,
+     "ucl": 51.25
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 29,
+     "lsmean": 49.13,
+     "lcl": 46.45,
+     "ucl": 51.81
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 28,
+     "lsmean": 49.16,
+     "lcl": 46.44,
+     "ucl": 51.88
+    },
+    {
+     "arm": "GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 25,
+     "lsmean": 49.38,
+     "lcl": 46.52,
+     "ucl": 52.25
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 9,
+     "lsmean": 49.6,
+     "lcl": 44.81,
+     "ucl": 54.39
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 7,
+     "lsmean": 49.87,
+     "lcl": 44.44,
+     "ucl": 55.3
+    },
+    {
+     "arm": "GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 33,
+     "lsmean": 50.41,
+     "lcl": 47.91,
+     "ucl": 52.92
+    },
+    {
+     "arm": "GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 12,
+     "lsmean": 50.83,
+     "lcl": 46.68,
+     "ucl": 54.97
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 23,
+     "lsmean": 51.1,
+     "lcl": 48.1,
+     "ucl": 54.11
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 26,
+     "lsmean": 51.99,
+     "lcl": 49.17,
+     "ucl": 54.8
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 7,
+     "lsmean": 53.23,
+     "lcl": 47.8,
+     "ucl": 58.66
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 12,
+     "lsmean": 53.95,
+     "lcl": 49.8,
+     "ucl": 58.1
+    }
+   ],
+   "ls_low": {
+    "arm": "GDC",
+    "gender": "Female",
+    "race": "Caucasian",
+    "n": 9,
+    "lsmean": 46.07,
+    "lcl": 41.28,
+    "ucl": 50.86
+   },
+   "ls_high": {
+    "arm": "IDC+GDC",
+    "gender": "Female",
+    "race": "Non-Caucasian",
+    "n": 12,
+    "lsmean": 53.95,
+    "lcl": 49.8,
+    "ucl": 58.1
+   },
+   "ls_gap": 7.88,
+   "month": 3,
+   "n": 292,
+   "two_r2": 0.351,
+   "two_p": 6.026622532919989e-23,
+   "three_r2": 0.3587,
+   "three_p": 5.638514399949334e-19,
+   "cells": [
+    {
+     "arm": "CT+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 8
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 9
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 29
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 28
+    },
+    {
+     "arm": "GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 9
+    },
+    {
+     "arm": "GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 12
+    },
+    {
+     "arm": "GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 25
+    },
+    {
+     "arm": "GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 33
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 7
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 12
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 23
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 26
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 7
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 9
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 21
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 34
+    }
+   ],
+   "min_cell": 7,
+   "n_cells": 16,
+   "n_cells_under10": 6,
+   "three_significant": [
+    {
+     "term": "ps_BEH_ARS",
+     "coef": 0.651,
+     "p": 9.213760828954958e-25
+    }
+   ]
+  },
+  {
+   "lsmeans": [
+    {
+     "arm": "CT+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 10,
+     "lsmean": 43.43,
+     "lcl": 38.63,
+     "ucl": 48.23
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 29,
+     "lsmean": 47.08,
+     "lcl": 44.26,
+     "ucl": 49.9
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 36,
+     "lsmean": 47.08,
+     "lcl": 44.55,
+     "ucl": 49.61
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 33,
+     "lsmean": 48.22,
+     "lcl": 45.58,
+     "ucl": 50.87
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 9,
+     "lsmean": 48.33,
+     "lcl": 43.27,
+     "ucl": 53.39
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 25,
+     "lsmean": 48.52,
+     "lcl": 45.48,
+     "ucl": 51.56
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 35,
+     "lsmean": 49.0,
+     "lcl": 46.44,
+     "ucl": 51.57
+    },
+    {
+     "arm": "GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 33,
+     "lsmean": 49.02,
+     "lcl": 46.38,
+     "ucl": 51.67
+    },
+    {
+     "arm": "GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 10,
+     "lsmean": 49.05,
+     "lcl": 44.25,
+     "ucl": 53.84
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 28,
+     "lsmean": 49.08,
+     "lcl": 46.21,
+     "ucl": 51.95
+    },
+    {
+     "arm": "GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 11,
+     "lsmean": 49.39,
+     "lcl": 44.82,
+     "ucl": 53.96
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 8,
+     "lsmean": 49.95,
+     "lcl": 44.59,
+     "ucl": 55.31
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 8,
+     "lsmean": 50.3,
+     "lcl": 44.94,
+     "ucl": 55.66
+    },
+    {
+     "arm": "GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 29,
+     "lsmean": 50.45,
+     "lcl": 47.64,
+     "ucl": 53.27
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 11,
+     "lsmean": 51.33,
+     "lcl": 46.76,
+     "ucl": 55.91
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 14,
+     "lsmean": 55.19,
+     "lcl": 51.13,
+     "ucl": 59.24
+    }
+   ],
+   "ls_low": {
+    "arm": "CT+GDC",
+    "gender": "Female",
+    "race": "Non-Caucasian",
+    "n": 10,
+    "lsmean": 43.43,
+    "lcl": 38.63,
+    "ucl": 48.23
+   },
+   "ls_high": {
+    "arm": "IDC+GDC",
+    "gender": "Female",
+    "race": "Non-Caucasian",
+    "n": 14,
+    "lsmean": 55.19,
+    "lcl": 51.13,
+    "ucl": 59.24
+   },
+   "ls_gap": 11.76,
+   "month": 6,
+   "n": 329,
+   "two_r2": 0.2719,
+   "two_p": 1.3490959926356588e-18,
+   "three_r2": 0.2909,
+   "three_p": 5.3768788130632265e-16,
+   "cells": [
+    {
+     "arm": "CT+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 8
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 10
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 33
+    },
+    {
+     "arm": "CT+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 35
+    },
+    {
+     "arm": "GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 10
+    },
+    {
+     "arm": "GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 11
+    },
+    {
+     "arm": "GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 29
+    },
+    {
+     "arm": "GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 33
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 9
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 14
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 25
+    },
+    {
+     "arm": "IDC+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 28
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Female",
+     "race": "Caucasian",
+     "n": 8
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Female",
+     "race": "Non-Caucasian",
+     "n": 11
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Male",
+     "race": "Caucasian",
+     "n": 29
+    },
+    {
+     "arm": "SE+GDC",
+     "gender": "Male",
+     "race": "Non-Caucasian",
+     "n": 36
+    }
+   ],
+   "min_cell": 8,
+   "n_cells": 16,
+   "n_cells_under10": 3,
+   "three_significant": [
+    {
+     "term": "ps_BEH_ARS",
+     "coef": 0.564,
+     "p": 6.3919857331134016e-21
+    }
+   ]
+  }
+ ]
+}

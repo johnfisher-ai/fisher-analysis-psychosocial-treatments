@@ -22,7 +22,7 @@ rows across 487 patients, 76 columns. It contains, among other things:
 - a per-patient identifier, and two columns naming the actual treating institutions
 - `AGE` in years, plus `GENDER`, `RACE`, `MAR_STAT`, `JOB`, `EDUCATE`
 - psychiatric measures including `BDI`, `BAI`, `GSI`, `SIGHD17`, `HAM27`
-- **suicidality items** (`SUIPU`, `SUIPR`, and their baseline counterparts)
+- **suicidality items**, at outcome and at baseline
 - substance use (`DAYSUSED`, `M0COC30`, `M0ALU30`, `CRACK`) and Addiction Severity Index
   subscales including legal (`LEG_SUB`) and psychiatric (`PSY_SUB`) problems
 

@@ -1,40 +1,44 @@
 # tools
 
-Everything needed to rebuild the site.
-
 ```bash
-bash tools/build.sh          # rebuild generated pages
-bash tools/build.sh --all    # also recompute from raw material
+bash tools/build.sh          # rebuild the pages
+bash tools/build.sh --all    # also recompute from the trial data
 ```
-
-**Keep build scripts here, never in `scratch/`.** `scratch/` is throwaway and outside git,
-so anything that lives there makes the site unreproducible on any other checkout.
 
 ## The two halves
 
-Split the build so stages that need uncommitted raw material write **aggregate**
-intermediates into `derived/`, and commit those. Then every page rebuilds on a fresh
-checkout, including CI, without the raw material ever being present.
+**[raw]** stages need an authorised copy of the trial data in `../source/`. That data is
+restricted patient-level clinical information and is never committed. Everything those
+stages produce lands in `derived/` as aggregate results, and `derived/` **is** committed, so
+the pages rebuild on any checkout without the trial data present.
 
-| | Reads | Writes | Committed |
-|---|---|---|---|
-| `[raw]` stages | `../source/` | `derived/*.json` | the outputs, yes |
-| page builders | `derived/`, `templates/` | `public/*.html` | yes |
+| Stage | Reads | Writes |
+|---|---|---|
+| `compute_analysis.py` **[raw]** | trial data | `derived/analysis.json` |
+| `make_figures.py` **[raw]** | trial data, derived | `derived/f1..f4.svg` |
+| `make_notebook.py` **[raw]** | `derived/sim_params.json` | `notebooks/*.ipynb` |
+| `build_pages.py` | derived, templates | `public/*.html` |
 
-## Files
+## Things that will bite you
 
-- `paths.py` — every location, plus `require_raw()`. Import from here; do not hard-code paths.
-- `chart.py` — SVG chart primitives and the validated colour palette.
-- `redact_pdf.py` — removes text objects from a PDF and paints the area black. A black
-  box alone is not redaction; the text stays underneath.
+**Never write patient-level anything into `derived/`.** It is committed. Counts, model
+output and adjusted means only. `sim_params.json` holds aggregates for the synthetic
+generator and must stay that way.
 
-## Rules that save time later
+**The notebook cannot embed the data.** It simulates from aggregate parameters and says so
+in its first cell. If that ever changes, the data-use terms decide, not convenience.
 
-**Seed anything randomised** and say so in a comment. A bootstrap interval or a
-cross-validated estimate changes if the split changes, and if the number is published,
-an unseeded rebuild silently contradicts the page.
+**Set the treatment reference explicitly.** SAS `CLASS` and statsmodels `C()` pick different
+default reference levels. Contrasts will not match the SAS output unless
+`Treatment('GDC')` is stated.
 
-**Never write identifiers into `derived/`.** It is committed. Report counts, not keys.
+**Test assumptions on the model you report.** The original checked normality on residuals
+from a model without the baseline covariate, which showed a month 6 violation the reported
+model does not have. `compute_analysis.py` computes both so the difference stays visible.
 
-**Verify a rebuild reproduces what is deployed** before trusting a refactor: rebuild and
-diff against the live files.
+**Cell sizes travel with subgroup estimates.** The three-way interaction splits the sample
+into 16 cells, several under ten patients. Any adjusted mean published without its n is
+misleading.
+
+**The `proc print` statements in the SAS program are commented out.** They would print
+patient rows. Leave them commented; output containing them is not publishable.

@@ -1,0 +1,58 @@
+{
+ "arms": {},
+ "months": {
+  "3": {
+   "n": 292,
+   "slope": 0.6498,
+   "intercept": 18.365,
+   "resid_sd": 7.31,
+   "arm_offsets": {
+    "CT+GDC": -1.113,
+    "GDC": -0.055,
+    "IDC+GDC": 2.451,
+    "SE+GDC": -1.127
+   },
+   "retention": {
+    "CT+GDC": 0.622,
+    "GDC": 0.642,
+    "IDC+GDC": 0.562,
+    "SE+GDC": 0.573
+   },
+   "female": 0.25,
+   "noncauc": 0.558
+  },
+  "6": {
+   "n": 329,
+   "slope": 0.5701,
+   "intercept": 21.639,
+   "resid_sd": 7.765,
+   "arm_offsets": {
+    "CT+GDC": -0.723,
+    "GDC": 0.709,
+    "IDC+GDC": 1.063,
+    "SE+GDC": -0.922
+   },
+   "retention": {
+    "CT+GDC": 0.723,
+    "GDC": 0.675,
+    "IDC+GDC": 0.628,
+    "SE+GDC": 0.677
+   },
+   "female": 0.246,
+   "noncauc": 0.541
+  }
+ },
+ "baseline": {
+  "mean": 48.184,
+  "sd": 7.779,
+  "lo": 28.0,
+  "hi": 70.0
+ },
+ "n_randomized": 487,
+ "arm_sizes": {
+  "CT+GDC": 119,
+  "GDC": 123,
+  "IDC+GDC": 121,
+  "SE+GDC": 124
+ }
+}

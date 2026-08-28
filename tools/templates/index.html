@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psychosocial Treatments for Cocaine Dependence</title>
+<meta name="description" content="Four psychosocial treatments compared in 487 randomized patients from the NIDA Collaborative Cocaine Treatment Study, analysed with ANCOVA at months 3 and 6.">
+{meta}
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="kicker">NIDA Collaborative Cocaine Treatment Study</p>
+  <h1>Analysis of Psychosocial Treatments for Cocaine Dependence</h1>
+  <p class="byline">Four treatment arms, {n_rand} patients randomized, compared on the
+     Addiction Recovery Scale behaviour subscale. Analysis by <strong>John Fisher</strong>.</p>
+</div></header>
+<nav class="site"><div class="wrap">
+{nav}
+</div></nav>
+<main><div class="wrap">
+
+<section>
+  <p class="lede">Cocaine dependence is hard to treat and the field has never settled which
+  psychosocial approach works best. This trial randomized patients to four combinations of
+  individual and group counselling and followed them for six months. Adding individual drug
+  counselling helped at three months. By six months the advantage was gone.</p>
+  <div class="figures">
+    <div><span class="n">{n_rand}</span><span class="l">patients randomized</span></div>
+    <div><span class="n">4</span><span class="l">treatment arms</span></div>
+    <div><span class="n">{m3_pct}%</span><span class="l">analysed at month 3</span></div>
+    <div><span class="n">{m6_pct}%</span><span class="l">analysed at month 6</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>The four arms</h2>
+  <p>Every patient received group drug counselling. Three arms added an individual therapy
+  on top of it, so the comparison is really "what does adding this individual therapy buy
+  you over group counselling alone".</p>
+  <div class="scroll"><table class="stats">
+    <caption>The randomized comparison.</caption>
+    <thead><tr><th>Arm</th><th>What the patient received</th></tr></thead>
+    <tbody>
+      <tr><td class="item"><strong>GDC</strong></td><td>Group drug counselling alone. The reference.</td></tr>
+      <tr><td class="item"><strong>IDC+GDC</strong></td><td>Individual drug counselling added</td></tr>
+      <tr><td class="item"><strong>CT+GDC</strong></td><td>Cognitive therapy added</td></tr>
+      <tr><td class="item"><strong>SE+GDC</strong></td><td>Supportive-expressive therapy added</td></tr>
+    </tbody>
+  </table></div>
+  <p>The outcome is the behaviour subscale of the Addiction Recovery Scale. Each model
+  adjusts for the patient's own baseline score, so it asks who improved relative to where
+  they started rather than who ended up highest.</p>
+</section>
+
+<section>
+  <h2>What was found</h2>
+  <figure><div class="figbox">{f1}</div>
+    <figcaption>Figure 1. Each arm against group drug counselling alone, adjusted for baseline.</figcaption></figure>
+  <p>At month 3 the arms differ (p = {m3_txp}), and the difference is carried by individual
+  drug counselling. By month 6 there is no detectable difference between arms at all
+  (p = {m6_txp}). The baseline score is by far the strongest predictor at both timepoints,
+  which is usual in this kind of trial and worth saying plainly: where a patient starts
+  predicts where they land better than which therapy they were assigned.</p>
+  <div class="note">
+    <p>An effect at three months that is absent at six can mean the benefit faded, or that
+    the patients still being measured at six months are a different group. Both are live
+    possibilities here, and the <a href="analysis.html">analysis</a> takes them seriously
+    rather than picking one.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Where to go next</h2>
+  <div class="cards">
+    <div class="card"><h3><a href="analysis.html">The analysis</a></h3>
+      <p>Both models with intervals, retention, assumption checks, and the subgroup findings with their cell sizes.</p>
+      <span class="tag">Live</span></div>
+    <div class="card"><h3><a href="code.html">The code</a></h3>
+      <p>The SAS program, and a Python notebook that reproduces the models.</p>
+      <span class="tag">Live</span></div>
+    <div class="card"><h3><a href="writeup.html">The write-up</a></h3>
+      <p>The original presentation of this analysis.</p>
+      <span class="tag">Live</span></div>
+    <div class="card"><h3><a href="{repo}">Repository</a></h3>
+      <p>Programs, executed output and the rebuild pipeline.</p>
+      <span class="tag">Open</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>About the data</h2>
+  <div class="note">
+    <p>This analysis uses patient-level data from the NIDA Collaborative Cocaine Treatment
+    Study. <strong>That data is not published here and is not redistributable.</strong> It
+    contains clinical, psychiatric and substance-use measures on identifiable-by-number
+    patients at named treating institutions.</p>
+    <p>Everything on this site is aggregate: model output, adjusted means, test statistics
+    and counts. Nothing that could return an individual patient record appears anywhere in
+    this repository.</p>
+  </div>
+</section>
+
+</div></main>
+<footer class="site"><div class="wrap">
+  <p>Analysis and site by John Fisher. Data from the NIDA Collaborative Cocaine Treatment Study.</p>
+</div></footer>
+</body>
+</html>

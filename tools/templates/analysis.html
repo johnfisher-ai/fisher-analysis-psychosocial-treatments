@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Statistical Analysis &middot; Psychosocial Treatments for Cocaine Dependence</title>
+<meta name="description" content="ANCOVA at two timepoints with effect sizes and intervals, retention, assumption checks on the correct residuals, and the cell sizes behind the subgroup findings.">
+{meta}
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="kicker">Statistical analysis</p>
+  <h1>Psychosocial Treatments for Cocaine Dependence</h1>
+  <p class="byline">John Fisher. Every model reproduced from the trial data, with the checks
+     the design requires.</p>
+</div></header>
+<nav class="site"><div class="wrap">
+{nav}
+</div></nav>
+<main><div class="wrap">
+
+<section>
+  <h2>Summary</h2>
+  <div class="note">
+    <p>{n_rand} patients were randomized across four arms. At month 3, {m3_n} had a usable
+    outcome and baseline; at month 6, {m6_n}. Adjusting for baseline, the arms differ at
+    month 3 (p = {m3_txp}) and do not at month 6 (p = {m6_txp}).</p>
+    <p>Two things qualify that. Only {m3_pct}% and {m6_pct}% of randomized patients reach
+    the two analyses, though the loss is even across arms. And the normality violation
+    reported at month 6 does not survive being tested on the residuals of the model that
+    was actually reported.</p>
+  </div>
+</section>
+
+<section>
+  <h2>1. Who is in each analysis</h2>
+  <p>This is a six-month trial in cocaine dependence, so retention is the first thing to
+  establish. Roughly a third of randomized patients are missing from each cross-section.</p>
+  <figure><div class="figbox">{f2}</div>
+    <figcaption>Figure 1. Share of randomized patients with a usable score at each month.</figcaption></figure>
+  <div class="scroll"><table class="stats">
+    <caption>Retention by arm. Analysed means a non-missing outcome and baseline.</caption>
+    <thead><tr><th>Arm</th><th class="num">Randomized</th><th class="num">Month 3</th>
+      <th class="num">%</th><th class="num">Month 6</th><th class="num">%</th></tr></thead>
+    <tbody>
+{attrition_rows}
+    </tbody>
+  </table></div>
+  <p>Retention does not differ significantly by arm at either timepoint (chi-squared
+  p = {att3_p} at month 3, p = {att6_p} at month 6). That is the reassuring version: the
+  arms are not losing patients at different rates, so the comparison is not obviously
+  distorted.</p>
+  <p>It is not the whole story. Patients who stay in an addiction trial differ from those
+  who leave in ways a balance test cannot see, and the month 6 group is not the month 3
+  group. A treatment effect that appears at one timepoint and not the other could reflect
+  the treatment, or it could reflect who was still there to measure. These data cannot
+  separate those.</p>
+</section>
+
+<section>
+  <h2>2. The primary comparison</h2>
+  <p>Each timepoint is analysed by ANCOVA: outcome on treatment arm, adjusted for the
+  patient's own baseline score. Differences below are against group drug counselling alone.</p>
+  <div class="scroll"><table class="stats">
+    <caption>ANCOVA at each timepoint. Arm rows show the adjusted difference from GDC with a 95% interval.</caption>
+    <thead><tr><th>Model / contrast</th><th class="num">n</th><th class="num">R&sup2;</th>
+      <th class="num">F</th><th class="num">95% CI</th><th class="num">p</th>
+      <th class="num">Baseline p</th></tr></thead>
+    <tbody>
+{ancova_rows}
+    </tbody>
+  </table></div>
+  <p>At month 3 the model explains {m3_r2} of the variance and treatment matters
+  (p = {m3_txp}). At month 6 it explains {m6_r2} and treatment does not (p = {m6_txp}).
+  Baseline is overwhelmingly significant at both. Note what that means: most of what the
+  model explains is the patient, not the therapy.</p>
+</section>
+
+<section>
+  <h2>3. Assumptions, and a check that was run on the wrong model</h2>
+  <p>The original analysis tested residual normality and found a violation at month 6, then
+  investigated a Box-Cox transformation and concluded none was needed. Reproducing that
+  turned up something worth reporting.</p>
+  <p>The normality check was run on residuals from a model containing treatment only. The
+  model actually reported includes the baseline covariate. Those are different models with
+  different residuals, and the assumption belongs to the model you report.</p>
+  <figure><div class="figbox">{f4}</div>
+    <figcaption>Figure 2. Shapiro-Wilk p for each set of residuals. Only the model without the covariate rejects.</figcaption></figure>
+  <p>At month 6 the residuals of the treatment-only model reject normality (p = {m6_sw_noc}),
+  while the residuals of the reported ANCOVA do not (p = {m6_sw_anc}). At month 3 neither
+  rejects ({m3_sw_noc} and {m3_sw_anc}). So the violation that prompted the transformation
+  work was a property of a model that was not being reported. The reported models satisfy
+  the assumption.</p>
+  <p>Variances are homogeneous across arms at both timepoints (Levene p = {m3_lev} and
+  p = {m6_lev}).</p>
+  <div class="note">
+    <p>This does not overturn anything. The Box-Cox investigation concluded no
+    transformation was needed, which is the same place this ends up. It is worth recording
+    because the reasoning is what a reader would rely on, and the reasoning tested the
+    wrong residuals.</p>
+  </div>
+</section>
+
+<section>
+  <h2>4. Subgroups, and how much weight they hold</h2>
+  <p>The analysis also tested whether treatment effects depend on gender and race, through
+  two-way and three-way interaction models. A striking difference appears at month 6, and it
+  needs its denominators attached.</p>
+  <figure><div class="figbox">{f3}</div>
+    <figcaption>Figure 3. All {n_cells} subgroup cells at month 6, with the number of patients in each.</figcaption></figure>
+  <p>The highest adjusted mean is {ls_hi_arm} at {ls_hi}, the lowest is {ls_lo_arm} at
+  {ls_lo}, both among non-Caucasian women. That is a gap of {ls_gap} points, which would be
+  a large treatment effect if it were real.</p>
+  <p><strong>It rests on {ls_hi_n} and {ls_lo_n} patients.</strong> Splitting {m6_n} patients
+  across four arms, two genders and two race categories leaves {n_cells} cells, the smallest
+  holding {min_cell}. At month 3 the picture is worse: {cells_u10_m3} of {n_cells} cells hold
+  fewer than ten patients, the smallest {min_cell_m3}.</p>
+  <div class="scroll"><table class="stats">
+    <caption>Adjusted means for every cell at month 6, ordered high to low. Shaded rows hold fewer than 12 patients.</caption>
+    <thead><tr><th>Arm</th><th>Gender</th><th>Race</th><th class="num">n</th>
+      <th class="num">Adjusted mean</th><th class="num">95% CI</th></tr></thead>
+    <tbody>
+{ls_rows}
+    </tbody>
+  </table></div>
+  <p>Read the intervals rather than the ordering. The cells at the extremes have intervals
+  five points wide in each direction, and they overlap most of the middle of the table. The
+  ordering is not stable information.</p>
+  <p>There is also a multiplicity problem that no single p-value reflects. Two timepoints,
+  three model specifications, sixteen cells and a set of pairwise contrasts is a large family
+  of tests, and the subgroup result is the most extreme cell in that family. Selecting the
+  largest gap from sixteen cells and then quoting its p-value overstates the evidence by an
+  amount the p-value does not show.</p>
+  <div class="note">
+    <p>The honest reading is that this is hypothesis-generating. If the interaction between
+    treatment and patient characteristics matters, it needs a study designed to test it, with
+    subgroups sized in advance.</p>
+  </div>
+</section>
+
+<section>
+  <h2>5. What this analysis supports</h2>
+  <p>Adding individual drug counselling to group counselling was associated with better
+  behaviour scores at three months. That association is not present at six months. Baseline
+  severity predicts outcome more strongly than treatment assignment at both timepoints.</p>
+  <p>What it does not support: any claim that one therapy works better for a particular
+  gender or racial group. The cells are too small, they were selected after the fact, and the
+  intervals overlap.</p>
+  <p>What it cannot address: whether the month 3 advantage faded, or whether the patients
+  measured at month 6 were simply different. Answering that needs the longitudinal model
+  applied to a defined analysis population with the missingness handled explicitly, rather
+  than two independent cross-sections.</p>
+</section>
+
+<section>
+  <h2>6. How this was computed</h2>
+  <p>Every figure is computed from the trial data with pandas and statsmodels, and the
+  published models reproduce exactly: R&sup2; of {m3_r2} and {m6_r2}, F of {m3_F} and
+  {m6_F}, treatment p of {m3_txp} and {m6_txp}. The adjusted means in section 4 reproduce
+  the values in the original write-up to two decimal places.</p>
+  <p>The trial data is restricted and is not in this repository. Aggregate results are
+  written to <code>tools/derived/</code>, which is committed, so every page rebuilds without
+  it. See the <a href="code.html">code page</a>.</p>
+</section>
+
+</div></main>
+<footer class="site"><div class="wrap">
+  <p>Analysis and site by John Fisher. Data from the NIDA Collaborative Cocaine Treatment Study,
+     used under its terms and not redistributed.</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Code &middot; Psychosocial Treatments for Cocaine Dependence</title>
+<meta name="description" content="The SAS program behind the analysis, with a Python notebook that reproduces the models.">
+<link rel="canonical" href="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/code.html">
+<meta name="author" content="John Fisher">
+<meta name="theme-color" content="#2f5d94">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Psychosocial Treatments for Cocaine Dependence">
+<meta property="og:title" content="The Code">
+<meta property="og:description" content="The SAS program behind the analysis, with a Python notebook that reproduces the models.">
+<meta property="og:url" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/code.html">
+<meta property="og:image" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Analysis of psychosocial treatments for cocaine dependence. Four arms, 487 patients randomized, ANCOVA at months 3 and 6.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Code">
+<meta name="twitter:description" content="The SAS program behind the analysis, with a Python notebook that reproduces the models.">
+<meta name="twitter:image" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/assets/img/social-card.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="kicker">SAS and Python</p>
+  <h1>The code</h1>
+  <p class="byline">The SAS program that produced the analysis, and a Python notebook that
+     reproduces the models.</p>
+</div></header>
+<nav class="site"><div class="wrap">
+    <a href="./">Overview</a>
+    <a href="analysis.html">The analysis</a>
+    <a href="code.html" aria-current="page">The code</a>
+    <a href="writeup.html">The write-up</a>
+    <a href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments">Repository</a>
+</div></nav>
+<main><div class="wrap">
+
+<section>
+  <h2>Run it in the browser</h2>
+  <p>The notebook implements the ANCOVA at both timepoints, the interaction models, the
+  adjusted means, and the checks the site adds: retention by arm, assumption tests on the
+  reported model's residuals, and cell sizes behind every subgroup estimate.</p>
+  <p>
+    <a class="cta" href="https://colab.research.google.com/github/johnfisher-ai/fisher-analysis-psychosocial-treatments/blob/main/notebooks/psychosocial_treatments_analysis.ipynb">Open in Colab</a>
+    <a class="cta" href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments/blob/main/notebooks/psychosocial_treatments_analysis.ipynb">View on GitHub</a>
+  </p>
+  <div class="note">
+    <p><strong>The notebook runs on synthetic data.</strong> The trial data is restricted
+    patient-level clinical information and cannot be redistributed, so the notebook
+    generates a dataset from this study's published aggregates: the same four arms, the same
+    baseline-to-outcome relationship, and comparable retention.</p>
+    <p>Numbers it produces are therefore simulated and are not the study's results. The real
+    figures are on the <a href="analysis.html">analysis page</a> and in the executed SAS
+    output. A flag at the top switches the notebook onto the real data for anyone with an
+    authorised copy.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The pipeline</h2>
+  <div class="pipe">
+    <div class="step"><span class="n">1</span><div><strong>Import and subset</strong>
+      <p>Read the trial dataset and take one timepoint at a time. Month 3 and month 6 are
+      analysed as separate cross-sections.</p></div></div>
+    <div class="step"><span class="n">2</span><div><strong>Describe</strong>
+      <p><code>PROC MEANS</code> by arm, then homogeneity of variance with Levene's test.</p></div></div>
+    <div class="step"><span class="n">3</span><div><strong>Model</strong>
+      <p><code>PROC GLM</code> with the outcome on arm plus the baseline covariate. This is
+      the model the results come from.</p></div></div>
+    <div class="step"><span class="n">4</span><div><strong>Interactions</strong>
+      <p>Two-way and three-way models adding gender and race, with <code>LSMEANS</code> for
+      the cell estimates.</p></div></div>
+    <div class="step"><span class="n">5</span><div><strong>Longitudinal</strong>
+      <p><code>PROC MIXED</code> across months 3 and 6 with an autoregressive covariance
+      structure and patient as the subject effect.</p></div></div>
+  </div>
+  <div class="note">
+    <p><strong>Two changes were made before publishing the program.</strong> The
+    <code>LIBNAME</code> pointed at a Windows path on a university virtual desktop and
+    contained an account identifier; it is now a <code>&amp;datapath.</code> macro variable
+    set at the top. A header comment and a <code>title</code> statement carrying an internal
+    project label were removed, the <code>title</code> because it would otherwise print on
+    every page of the output.</p>
+    <p>Two <code>proc print</code> statements that would display patient rows are present in
+    the original and are commented out. They must stay that way: their output would not be
+    publishable.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The SAS program</h2>
+  <p class="mono-name"><code>psychosocial_treatments_analysis.sas</code>, 621 lines.</p>
+  <p>
+    <a class="cta" href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments/blob/main/sas/psychosocial_treatments_analysis.sas">Source on GitHub</a>
+    <a class="cta" href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments/blob/main/output/psychosocial_treatments_results.pdf">Executed output</a>
+  </p>
+  <details class="src">
+    <summary>Show the full program (621 lines)</summary>
+    <div class="codewrap">
+      <div class="head"><code>psychosocial_treatments_analysis.sas</code><span>SAS</span></div>
+      <pre class="code clip"><span class="sas-c">/* Analysis of Psychosocial Treatments for Cocaine Dependence
+   Data: NIDA Collaborative Cocaine Treatment Study.
+
+   Set this to the directory holding the trial dataset. The data is restricted and
+   is not distributed with this repository. */</span>
+%<span class="sas-k">let</span> datapath = C:\path\to\trial\<span class="sas-k">data</span>;
+
+
+<span class="sas-k">ODS</span> HTML CLOSE;
+<span class="sas-k">ODS</span> HTML;
+dm <span class="sas-s">&#x27;clear log&#x27;</span>;
+dm <span class="sas-s">&#x27;clear output&#x27;</span>;
+<span class="sas-k">options</span> ls=<span class="sas-n">90</span> ps=<span class="sas-n">50</span> formdlim=<span class="sas-s">&#x27; &#x27;</span>;
+
+<span class="sas-k">LIBNAME</span> mylib <span class="sas-s">&quot;&amp;datapath.&quot;</span>;
+
+<span class="sas-c">/* Prepare data for cross-sectional analysis at month 3 and month 6*/</span>
+<span class="sas-c">/*
+proc print data = mylib.finalcoke(obs=30);
+run;
+*/</span>
+
+<span class="sas-k">proc</span> <span class="sas-k">format</span>;
+	<span class="sas-k">value</span> tx_condfmt <span class="sas-n">1</span>=<span class="sas-s">&#x27;IDC+GDC&#x27;</span> <span class="sas-n">2</span>=<span class="sas-s">&#x27;CT+GDC&#x27;</span> <span class="sas-n">3</span>=<span class="sas-s">&#x27;SE+GDC&#x27;</span> <span class="sas-n">4</span>=<span class="sas-s">&#x27;GDC&#x27;</span>;
+	<span class="sas-k">value</span> genderfmt <span class="sas-n">0</span>=<span class="sas-s">&#x27;Male&#x27;</span> <span class="sas-n">1</span>=<span class="sas-s">&#x27;Female&#x27;</span>;
+	<span class="sas-k">value</span> racefmt <span class="sas-n">0</span>=<span class="sas-s">&#x27;Caucasian&#x27;</span> <span class="sas-n">1</span>=<span class="sas-s">&#x27;Non-Caucasian&#x27;</span>;
+	<span class="sas-k">value</span> crackfmt <span class="sas-n">1</span>=<span class="sas-s">&#x27;CRACK&#x27;</span> <span class="sas-n">0</span>=<span class="sas-s">&#x27;Snorts/IV&#x27;</span>;
+<span class="sas-k">run</span>;
+
+<span class="sas-k">data</span> <span class="sas-p">cokeM3</span>; 
+	<span class="sas-k">set</span> mylib.finalcoke;
+	<span class="sas-k">if</span> MONTH=<span class="sas-n">3</span>;
+<span class="sas-k">run</span>;
+
+<span class="sas-c">/*
+proc print data = cokeM3(obs=30);
+    var BEH_ARS ps_BEH_ARS;
+run;
+*/</span>
+
+<span class="sas-k">data</span> <span class="sas-p">cokeM6</span>; 
+	<span class="sas-k">set</span> mylib.finalcoke; 
+	<span class="sas-k">if</span> MONTH=<span class="sas-n">6</span>;
+<span class="sas-k">run</span>;
+
+
+<span class="sas-c">/* Descriptive Statistics: Look at plots and averages to get an overview for outcomes. */</span>
+<span class="sas-k">proc</span> <span class="sas-k">means</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span> <span class="sas-k">n</span> <span class="sas-k">mean</span> <span class="sas-k">std</span> min max;
+    <span class="sas-k">class</span> TX_COND;
+    <span class="sas-k">var</span> BEH_ARS;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+    <span class="sas-k">title</span> <span class="sas-s">&#x27;Month 3: Descriptive Statistics for BEH_ARS vs TX_COND&#x27;</span>;
+<span class="sas-k">run</span>;
+
+
+<span class="sas-k">proc</span> <span class="sas-k">sgplot</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span>;
+    vbox BEH_ARS / category=TX_COND;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+    <span class="sas-k">title</span> <span class="sas-s">&#x27;Month 3: Boxplot of BEH_ARS vs TX_COND&#x27;</span>;
+<span class="sas-k">run</span>;
+
+<span class="sas-k">proc</span> <span class="sas-k">means</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span> <span class="sas-k">n</span> <span class="sas-k">mean</span> <span class="sas-k">std</span> min max;
+    <span class="sas-k">class</span> TX_COND;
+    <span class="sas-k">var</span> BEH_ARS;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+    <span class="sas-k">title</span> <span class="sas-s">&#x27;Month 6: Descriptive Statistics for BEH_ARS vs TX_COND&#x27;</span>;
+<span class="sas-k">run</span>;
+
+
+<span class="sas-k">proc</span> <span class="sas-k">sgplot</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span>;
+    vbox BEH_ARS / category=TX_COND;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+    <span class="sas-k">title</span> <span class="sas-s">&#x27;Month 6: Boxplot of BEH_ARS vs TX_COND&#x27;</span>;
+<span class="sas-k">run</span>;
+
+<span class="sas-k">proc</span> <span class="sas-p">sgpanel</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span>;
+    panelby TX_COND / layout=columnlattice;
+    vline RACE / response=BEH_ARS <span class="sas-k">group</span>=GENDER stat=<span class="sas-k">mean</span> markers;
+    keylegend / <span class="sas-k">title</span>=<span class="sas-s">&quot;Gender&quot;</span>;
+    <span class="sas-k">label</span> AAE = <span class="sas-s">&quot;Mean BEH_ARS Score&quot;</span>;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month 3: Plot of BEH_ARS vs RACE vs GENDER&#x27;</span>;
+<span class="sas-k">run</span>;
+
+<span class="sas-k">proc</span> <span class="sas-p">sgpanel</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span>;
+    panelby TX_COND / layout=columnlattice;
+    vline RACE / response=BEH_ARS <span class="sas-k">group</span>=GENDER stat=<span class="sas-k">mean</span> markers;
+    keylegend / <span class="sas-k">title</span>=<span class="sas-s">&quot;Gender&quot;</span>;
+    <span class="sas-k">label</span> AAE = <span class="sas-s">&quot;Mean BEH_ARS Score&quot;</span>;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month 6: Plot of BEH_ARS vs RACE vs GENDER&#x27;</span>;
+<span class="sas-k">run</span>;
+
+
+<span class="sas-c">/* Check for Homogeneity of Variance and Normality of residuals */</span>
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span>;
+        <span class="sas-k">class</span> TX_COND;
+        <span class="sas-k">model</span> BEH_ARS = TX_COND;
+        <span class="sas-k">means</span> TX_COND / HOVTEST=LEVENE; 
+        <span class="sas-k">title</span> <span class="sas-s">&#x27;Month 3: Homogeneity of Variance Check&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span> <span class="sas-k">NOPRINT</span>;
+	<span class="sas-k">class</span> TX_COND;
+	<span class="sas-k">model</span> BEH_ARS = TX_COND;
+	<span class="sas-k">output</span> <span class="sas-k">OUT</span>=resid_data R=residuals;
+<span class="sas-k">RUN</span>;
+<span class="sas-k">QUIT</span>;
+
+<span class="sas-k">proc</span> <span class="sas-k">univariate</span> <span class="sas-k">data</span>=<span class="sas-p">resid_data</span> NORMAL;
+        <span class="sas-k">var</span> residuals;
+        Histogram residuals / NORMAL;
+        QQPLOT residuals / NORMAL(MU=EST SIGMA=EST);
+        <span class="sas-k">title</span> <span class="sas-s">&#x27;Month3: Normality Check of Residuals&#x27;</span>;
+<span class="sas-k">run</span>;
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span>;
+        <span class="sas-k">class</span> TX_COND;
+        <span class="sas-k">model</span> BEH_ARS = TX_COND;
+        <span class="sas-k">means</span> TX_COND / HOVTEST=LEVENE; 
+        <span class="sas-k">title</span> <span class="sas-s">&#x27;Month 6: Homogeneity of Variance Check&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span> <span class="sas-k">NOPRINT</span>;
+	<span class="sas-k">class</span> TX_COND;
+	<span class="sas-k">model</span> BEH_ARS = TX_COND;
+	<span class="sas-k">output</span> <span class="sas-k">OUT</span>=resid_data R=residuals;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+<span class="sas-k">proc</span> <span class="sas-k">univariate</span> <span class="sas-k">data</span>=<span class="sas-p">resid_data</span> NORMAL;
+        <span class="sas-k">var</span> residuals;
+        Histogram residuals / NORMAL;
+        QQPLOT residuals / NORMAL(MU=EST SIGMA=EST);
+        <span class="sas-k">title</span> <span class="sas-s">&#x27;Month6: Normality Check of Residuals&#x27;</span>;
+<span class="sas-k">run</span>;
+
+<span class="sas-c">/* Month 6 normality is volated; lets run boxcox to find optimal lambda */</span>
+<span class="sas-k">ODS</span> GRAPHICS <span class="sas-k">ON</span>;
+<span class="sas-k">proc</span> <span class="sas-p">transreg</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span> maxiter=<span class="sas-n">100</span> plots=(boxcox) DETAILS;
+    <span class="sas-k">model</span> BOXCOX(BEH_ARS / lambda=-<span class="sas-n">3</span> to <span class="sas-n">3</span> <span class="sas-k">by</span> <span class="sas-n">0.1</span> CONVENIENT) = <span class="sas-k">CLASS</span>(TX_COND);
+    <span class="sas-k">title</span> <span class="sas-s">&#x27;Month 6: Box-Cox Transformation Analysis&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-c">/* Lambda = 1; no transformation needed */</span>
+
+<span class="sas-c">/******************/</span>
+<span class="sas-c">/* Models Month 3 */</span>
+<span class="sas-c">/******************/</span>
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span>;
+	<span class="sas-k">class</span> TX_COND;
+	<span class="sas-k">model</span> BEH_ARS = TX_COND ps_BEH_ARS / SOLUTION;
+	lsmeans TX_COND / PDIFF ADJUST=BON; 
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month 3: Model 1: Primary ANCOVA BEH_ARS = TX_COND ps_BEH_ARS&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span>;    
+	<span class="sas-k">class</span> TX_COND GENDER;
+	<span class="sas-k">model</span> BEH_ARS = TX_COND|GENDER ps_BEH_ARS / SOLUTION;
+	<span class="sas-c">/* Slice interaction to see TX_CODE effect within Genders */</span>
+	LSMEANS TX_COND*GENDER / SLICE=GENDER PDIFF ADJUST=TUKEY;        
+	<span class="sas-c">/* Estimate specific contrast*/</span>
+	ESTIMATE <span class="sas-s">&#x27;IDC+GDC versus GDC&#x27;</span> TX_COND <span class="sas-n">1</span> <span class="sas-n">0</span> <span class="sas-n">0</span> -<span class="sas-n">1</span>;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month3: Model 2: 2-way Interaction BEH_ARS = TX_COND*GENDER ps_BEH_ARS&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span>;
+	<span class="sas-k">class</span> TX_COND GENDER RACE;
+	<span class="sas-k">model</span> BEH_ARS = TX_COND|GENDER|RACE ps_BEH_ARS / SOLUTION;
+	LSMEANS TX_COND*GENDER*RACE / PDIFF=ALL;
+	lsmeans TX_COND*GENDER*RACE / slice=GENDER*RACE;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month3: Model 3: 3-way Interaction BEH_ARS = TX_COND*GENDER*RACE ps_BEH_ARS&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+<span class="sas-c">/******************/</span>
+<span class="sas-c">/* Models Month 6 */</span>
+<span class="sas-c">/******************/</span>
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span>;
+	<span class="sas-k">class</span> TX_COND;
+	<span class="sas-k">model</span> BEH_ARS = TX_COND ps_BEH_ARS / SOLUTION;
+	lsmeans TX_COND / PDIFF ADJUST=BON; 
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month 6: Model 1: Primary ANCOVA BEH_ARS = TX_COND ps_BEH_ARS&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span>;    
+	<span class="sas-k">class</span> TX_COND GENDER;
+	<span class="sas-k">model</span> BEH_ARS = TX_COND|GENDER ps_BEH_ARS / SOLUTION;
+	<span class="sas-c">/* Slice interaction to see TX_CODE effect within Genders */</span>
+	LSMEANS TX_COND*GENDER / SLICE=GENDER PDIFF ADJUST=TUKEY;        
+	<span class="sas-c">/* Estimate specific contrast*/</span>
+	ESTIMATE <span class="sas-s">&#x27;IDC+GDC versus GDC&#x27;</span> TX_COND <span class="sas-n">1</span> <span class="sas-n">0</span> <span class="sas-n">0</span> -<span class="sas-n">1</span>;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month6: Model 2: 2-way Interaction BEH_ARS = TX_COND*GENDER ps_BEH_ARS&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span>;
+	<span class="sas-k">class</span> TX_COND GENDER RACE;
+	<span class="sas-k">model</span> BEH_ARS = TX_COND|GENDER|RACE ps_BEH_ARS / SOLUTION;
+	LSMEANS TX_COND*GENDER*RACE / PDIFF=ALL;
+	lsmeans TX_COND*GENDER*RACE / slice=GENDER*RACE;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month6: Model 3: 3-way Interaction BEH_ARS = TX_COND*GENDER*RACE ps_BEH_ARS&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+<span class="sas-c">/***********************/</span>
+<span class="sas-c">/* Mixed effects model */</span>
+<span class="sas-c">/***********************/</span>
+
+<span class="sas-k">data</span> <span class="sas-p">cokeM3_6</span>;
+ 	<span class="sas-k">set</span> mylib.finalcoke;
+	<span class="sas-k">if</span> MONTH=<span class="sas-n">3</span> <span class="sas-k">or</span> MONTH=<span class="sas-n">6</span>;
+<span class="sas-k">run</span>;
+
+<span class="sas-k">proc</span> <span class="sas-p">mixed</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3_6</span>;
+    <span class="sas-k">CLASS</span> TX_COND PATNO MONTH;
+    <span class="sas-k">MODEL</span> BEH_ARS = TX_COND MONTH TX_COND*MONTH ps_BEH_ARS / SOLUTION;
+    REPEATED MONTH / SUBJECT=PATNO TYPE=AR(<span class="sas-n">1</span>); <span class="sas-c">/* Auto-regressive covariance */</span>
+    LSMEANS TX_COND*MONTH / PDIFF;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+    <span class="sas-k">TITLE</span> <span class="sas-s">&#x27;Mixed Effects Model&#x27;</span>;
+<span class="sas-k">run</span>;
+
+
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM3</span> PLOTS=DIAGNOSTICS;
+	<span class="sas-k">class</span> TX_COND GENDER RACE;
+	<span class="sas-c">/* MODEL: Main Effects + Covariate + Interaction */</span>
+    <span class="sas-k">model</span> BEH_ARS = TX_COND|GENDER ps_BEH_ARS / SOLUTION EFFECTSIZE;
+
+	<span class="sas-c">/* 1. LSMEANS with Plots to Visualize Interactions */</span>
+	<span class="sas-c">/* This visualizes if lines cross (Interaction) */</span>
+	LSMEANS TX_COND*GENDER / PDIFF ADJUST=TUKEY <span class="sas-k">PLOT</span>=MEANPLOT(SLICEBY=GENDER <span class="sas-k">JOIN</span>);
+
+	<span class="sas-c">/* 2. SLICE statement to decompose interaction */</span>
+	<span class="sas-c">/* Tests &quot;Is there a Tx effect specifically for Men? Specifically for Women?&quot; */</span>
+	LSMEANS TX_COND*GENDER / SLICE=GENDER;
+
+	<span class="sas-c">/* 3. DEEP DIVE: ESTIMATES &amp; CONTRASTS (Determining the Driver) */</span>
+    <span class="sas-c">/* Hypothesis A: Does IDC (Tx 1) outperform the average of all other treatments? */</span>
+    <span class="sas-c">/* Coefficients: 3 for IDC, -1 for others. Divisor=3 averages the others. */</span>
+    ESTIMATE <span class="sas-s">&#x27;Driver: IDC vs All Others&#x27;</span> TX_COND <span class="sas-n">3</span> -<span class="sas-n">1</span> -<span class="sas-n">1</span> -<span class="sas-n">1</span> / DIVISOR=<span class="sas-n">3</span>;
+
+    <span class="sas-c">/* Hypothesis B: Do Professional Psychotherapies (CT &amp; SE) outperform simple GDC? */</span>
+    <span class="sas-c">/* Compares Tx 2 &amp; 3 vs Tx 4 */</span>
+    ESTIMATE <span class="sas-s">&#x27;Psychotherapy vs GDC Control&#x27;</span> TX_COND <span class="sas-n">0</span> <span class="sas-n">1</span> <span class="sas-n">1</span> -<span class="sas-n">2</span> / DIVISOR=<span class="sas-n">2</span>;
+
+    <span class="sas-c">/* Hypothesis C: Does adding ANYTHING to GDC help? (IDC/CT/SE vs GDC) */</span>
+    CONTRAST <span class="sas-s">&#x27;Any Add-on vs GDC Alone&#x27;</span> TX_COND <span class="sas-n">1</span> <span class="sas-n">1</span> <span class="sas-n">1</span> -<span class="sas-n">3</span>;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month 3: Additional GLM Analysis&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+
+
+<span class="sas-k">proc</span> <span class="sas-p">glm</span> <span class="sas-k">data</span>=<span class="sas-p">cokeM6</span> PLOTS=DIAGNOSTICS;
+	<span class="sas-k">class</span> TX_COND GENDER RACE;
+	<span class="sas-c">/* MODEL: Main Effects + Covariate + Interaction */</span>
+    <span class="sas-k">model</span> BEH_ARS = TX_COND|GENDER ps_BEH_ARS / SOLUTION EFFECTSIZE;
+
+	<span class="sas-c">/* 1. LSMEANS with Plots to Visualize Interactions */</span>
+	<span class="sas-c">/* This visualizes if lines cross (Interaction) */</span>
+	LSMEANS TX_COND*GENDER / PDIFF ADJUST=TUKEY <span class="sas-k">PLOT</span>=MEANPLOT(SLICEBY=GENDER <span class="sas-k">JOIN</span>);
+
+	<span class="sas-c">/* 2. SLICE statement to decompose interaction */</span>
+	<span class="sas-c">/* Tests &quot;Is there a Tx effect specifically for Men? Specifically for Women?&quot; */</span>
+	LSMEANS TX_COND*GENDER / SLICE=GENDER;
+
+	<span class="sas-c">/* 3. DEEP DIVE: ESTIMATES &amp; CONTRASTS (Determining the Driver) */</span>
+    <span class="sas-c">/* Hypothesis A: Does IDC (Tx 1) outperform the average of all other treatments? */</span>
+    <span class="sas-c">/* Coefficients: 3 for IDC, -1 for others. Divisor=3 averages the others. */</span>
+    ESTIMATE <span class="sas-s">&#x27;Driver: IDC vs All Others&#x27;</span> TX_COND <span class="sas-n">3</span> -<span class="sas-n">1</span> -<span class="sas-n">1</span> -<span class="sas-n">1</span> / DIVISOR=<span class="sas-n">3</span>;
+
+    <span class="sas-c">/* Hypothesis B: Do Professional Psychotherapies (CT &amp; SE) outperform simple GDC? */</span>
+    <span class="sas-c">/* Compares Tx 2 &amp; 3 vs Tx 4 */</span>
+    ESTIMATE <span class="sas-s">&#x27;Psychotherapy vs GDC Control&#x27;</span> TX_COND <span class="sas-n">0</span> <span class="sas-n">1</span> <span class="sas-n">1</span> -<span class="sas-n">2</span> / DIVISOR=<span class="sas-n">2</span>;
+
+    <span class="sas-c">/* Hypothesis C: Does adding ANYTHING to GDC help? (IDC/CT/SE vs GDC) */</span>
+    CONTRAST <span class="sas-s">&#x27;Any Add-on vs GDC Alone&#x27;</span> TX_COND <span class="sas-n">1</span> <span class="sas-n">1</span> <span class="sas-n">1</span> -<span class="sas-n">3</span>;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+	<span class="sas-k">title</span> <span class="sas-s">&#x27;Month 6: Additional GLM Analysis&#x27;</span>;
+<span class="sas-k">run</span>;
+<span class="sas-k">quit</span>;
+
+
+
+
+
+
+
+
+
+
+
+<span class="sas-c">/*
+proc glm data=cokeM6;
+    class TX_COND;
+    model BEH_ARS = TX_COND;
+    contrast &#x27;TX_COND IDC vs Others&#x27; TX_COND 3 -1 -1 -1; 
+    contrast &#x27;TX_COND IDC vs TX_COND CT&#x27;   TX_COND 1 -1  0  0;
+    title &#x27;Month 6: Linear Contrasts&#x27;;
+run;
+quit;
+
+
+
+proc mixed data=cokeM3_6;
+    class TX_COND GENDER PATNO MONTH; 
+    
+
+    model BEH_ARS = TX_COND MONTH TX_COND*MONTH GENDER / solution;
+    
+
+    random intercept / subject=PATNO; 
+    
+    lsmeans TX_COND*MONTH / pdiff;
+    title &#x27;Mixed Model (Month 3 &amp; 6)&#x27;;
+run;
+
+proc sgplot data=cokeM3_6;
+    vline MONTH / group=tx_cond 
+                   response=BEH_ARS 
+                   stat=mean 
+                   markers;
+    xaxis label=&quot;Month&quot;;
+    yaxis label=&quot;Mean BEH_ARS&quot;;
+    keylegend / title=&quot;Treatment&quot;;
+	format tx_cond tx_condfmt.;
+	title &quot;Treatment by Month&quot;;
+run;
+
+proc mixed data=cokeM3_6;
+    class PATNO tx_cond month;
+    model BEH_ARS = tx_cond month tx_cond*month / s;
+    random PATNO; 
+    lsmeans tx_cond / pdiff cl;
+    lsmeans tx_cond*month / slice=month; 
+	format tx_cond tx_condfmt.;
+	title &quot;BEH_ARS Mixed Model&quot;;
+run;
+
+
+proc glm data=cokeM6 plots=diagnostics; 
+    class TX_COND GENDER;
+    model BEH_ARS = TX_COND|GENDER;
+    lsmeans TX_COND*GENDER / pdiff adjust=tukey plots=interaction(sliceby=GENDER); 
+    title &#x27;Month 6: Two-Way ANOVA with Interaction Plot&#x27;;
+run; quit;
+
+
+*/</span>
+
+<span class="sas-k">PROC</span> <span class="sas-k">FORMAT</span>;
+    <span class="sas-k">VALUE</span> tx_fmt
+       <span class="sas-n">1</span>=<span class="sas-s">&#x27;IDC+GDC&#x27;</span> <span class="sas-n">2</span>=<span class="sas-s">&#x27;CT+GDC&#x27;</span> <span class="sas-n">3</span>=<span class="sas-s">&#x27;SE+GDC&#x27;</span> <span class="sas-n">4</span>=<span class="sas-s">&#x27;GDC&#x27;</span>;
+    <span class="sas-k">VALUE</span> month_fmt
+        <span class="sas-n">0</span> = <span class="sas-s">&#x27;Intake&#x27;</span>
+        <span class="sas-n">1</span> = <span class="sas-s">&#x27;1&#x27;</span>
+        <span class="sas-n">2</span> = <span class="sas-s">&#x27;2&#x27;</span>
+        <span class="sas-n">3</span> = <span class="sas-s">&#x27;3&#x27;</span>
+        <span class="sas-n">4</span> = <span class="sas-s">&#x27;4&#x27;</span>
+        <span class="sas-n">5</span> = <span class="sas-s">&#x27;5&#x27;</span>
+        <span class="sas-n">6</span> = <span class="sas-s">&#x27;6&#x27;</span>
+        <span class="sas-n">9</span> = <span class="sas-s">&#x27;9&#x27;</span>
+        <span class="sas-n">12</span> = <span class="sas-s">&#x27;12&#x27;</span>;
+<span class="sas-k">RUN</span>;
+
+<span class="sas-c">/* 3. PREPARE DATA */</span>
+<span class="sas-k">DATA</span> <span class="sas-p">plot_data</span>;
+    <span class="sas-k">SET</span> mylib.finalcoke;
+    
+    <span class="sas-c">/* Create Binary Indicator: 1 if used cocaine, 0 if abstinent */</span>
+    <span class="sas-c">/* Assuming DAYSUSED is the days used in past 30 days */</span>
+    <span class="sas-k">if</span> DAYSUSED &gt; <span class="sas-n">0</span> <span class="sas-k">then</span> AnyCocaine = <span class="sas-n">1</span>;
+    <span class="sas-k">else</span> <span class="sas-k">if</span> DAYSUSED = <span class="sas-n">0</span> <span class="sas-k">then</span> AnyCocaine = <span class="sas-n">0</span>;
+    
+    <span class="sas-c">/* Apply Formats */</span>
+    <span class="sas-k">FORMAT</span> TX_COND tx_fmt. MONTH month_fmt.;
+<span class="sas-k">RUN</span>;
+
+<span class="sas-c">/* 4. CALCULATE PROPORTIONS (MEANS) */</span>
+<span class="sas-k">PROC</span> <span class="sas-k">MEANS</span> <span class="sas-k">DATA</span>=<span class="sas-p">plot_data</span> NWAY <span class="sas-k">NOPRINT</span>;
+    <span class="sas-k">CLASS</span> MONTH TX_COND;
+    <span class="sas-k">VAR</span> AnyCocaine;
+    <span class="sas-k">OUTPUT</span> <span class="sas-k">OUT</span>=graph_stats <span class="sas-k">MEAN</span>=PropUsed;
+<span class="sas-k">RUN</span>;
+
+<span class="sas-c">/* 5. GENERATE GRAPH */</span>
+<span class="sas-k">TITLE</span> <span class="sas-s">&#x27;Proportion of Patients Using Cocaine&#x27;</span>;
+<span class="sas-k">PROC</span> <span class="sas-k">SGPLOT</span> <span class="sas-k">DATA</span>=<span class="sas-p">graph_stats</span>;
+    <span class="sas-c">/* Line Plot with Markers */</span>
+    STYLEATTRS DATASYMBOLS=(DiamondFilled SquareFilled TriangleFilled CircleFilled)
+               DATACONTRASTCOLORS=(Black Red Yellow Green); <span class="sas-c">/* Grayscale style */</span>
+               
+    SERIES X=MONTH Y=PropUsed / <span class="sas-k">GROUP</span>=TX_COND 
+                               MARKERS 
+                               MARKERATTRS=(SIZE=<span class="sas-n">9</span>)
+                               LINEATTRS=(THICKNESS=<span class="sas-n">2</span>);
+
+    <span class="sas-c">/* X-Axis Configuration */</span>
+    <span class="sas-k">XAXIS</span> <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Months&quot;</span> 
+          VALUES=(<span class="sas-n">0</span> <span class="sas-n">1</span> <span class="sas-n">2</span> <span class="sas-n">3</span> <span class="sas-n">4</span> <span class="sas-n">5</span> <span class="sas-n">6</span>) 
+          OFFSETMIN=<span class="sas-n">0.05</span> OFFSETMAX=<span class="sas-n">0.05</span>;
+
+    <span class="sas-c">/* Y-Axis Configuration */</span>
+    <span class="sas-k">YAXIS</span> <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Proportion of Patients Using Cocaine&quot;</span> 
+          MIN=<span class="sas-n">0.3</span> MAX=<span class="sas-n">1.0</span> 
+          VALUES=(<span class="sas-n">0.3</span> to <span class="sas-n">1.0</span> <span class="sas-k">by</span> <span class="sas-n">0.1</span>)
+          GRID; <span class="sas-c">/* Optional: Remove if exact white background needed */</span>
+
+    <span class="sas-c">/* Legend Configuration */</span>
+    KEYLEGEND / LOCATION=INSIDE POSITION=TOPRIGHT ACROSS=<span class="sas-n">1</span> NOBORDER;
+<span class="sas-k">RUN</span>;
+<span class="sas-k">TITLE</span>;
+
+<span class="sas-c">/* 4. CALCULATE MEANS FOR BEH_ARS */</span>
+<span class="sas-k">PROC</span> <span class="sas-k">MEANS</span> <span class="sas-k">DATA</span>=<span class="sas-p">plot_data</span> NWAY <span class="sas-k">NOPRINT</span>;
+    <span class="sas-k">CLASS</span> MONTH TX_COND;
+    <span class="sas-k">VAR</span> BEH_ARS;
+    <span class="sas-k">OUTPUT</span> <span class="sas-k">OUT</span>=graph_stats <span class="sas-k">MEAN</span>=MeanBEH;
+<span class="sas-k">RUN</span>;
+
+<span class="sas-c">/* 5. GENERATE GRAPH */</span>
+<span class="sas-k">TITLE</span> <span class="sas-s">&#x27;Mean BEH_ARS by Month&#x27;</span>;
+<span class="sas-k">PROC</span> <span class="sas-k">SGPLOT</span> <span class="sas-k">DATA</span>=<span class="sas-p">graph_stats</span>;
+    <span class="sas-c">/* Line Plot with Markers */</span>
+    STYLEATTRS DATASYMBOLS=(DiamondFilled SquareFilled TriangleFilled CircleFilled)
+               DATACONTRASTCOLORS=(Black Red Yellow Green); <span class="sas-c">/* Grayscale style */</span>
+               
+    SERIES X=MONTH Y=MeanBEH / <span class="sas-k">GROUP</span>=TX_COND 
+                               MARKERS 
+                               MARKERATTRS=(SIZE=<span class="sas-n">9</span>)
+                               LINEATTRS=(THICKNESS=<span class="sas-n">2</span>);
+
+    <span class="sas-c">/* X-Axis Configuration */</span>
+    <span class="sas-k">XAXIS</span> <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Months&quot;</span> 
+          VALUES=(<span class="sas-n">0</span> <span class="sas-n">1</span> <span class="sas-n">2</span> <span class="sas-n">3</span> <span class="sas-n">4</span> <span class="sas-n">5</span> <span class="sas-n">6</span>) 
+          OFFSETMIN=<span class="sas-n">0.05</span> OFFSETMAX=<span class="sas-n">0.05</span>;
+
+    <span class="sas-c">/* Y-Axis Configuration */</span>
+    <span class="sas-c">/* Removed fixed 0.3-1.0 range as BEH_ARS is on a different scale (approx 40-60) */</span>
+    <span class="sas-k">YAXIS</span> <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Mean BEH_ARS Score&quot;</span> 
+	      MIN=<span class="sas-n">40</span> MAX=<span class="sas-n">60</span>
+		  VALUES=(<span class="sas-n">40</span> to <span class="sas-n">60</span> <span class="sas-k">by</span> <span class="sas-n">5</span>)
+          GRID; 
+
+    <span class="sas-c">/* Legend Configuration */</span>
+    KEYLEGEND / LOCATION=INSIDE POSITION=TOPRIGHT ACROSS=<span class="sas-n">1</span> NOBORDER;
+<span class="sas-k">RUN</span>;
+<span class="sas-k">TITLE</span>;
+
+
+
+<span class="sas-k">PROC</span> <span class="sas-p">SORT</span> <span class="sas-k">DATA</span>=<span class="sas-p">cokeM3_6</span>;
+    <span class="sas-k">BY</span> TX_COND MONTH;
+<span class="sas-k">RUN</span>;
+
+
+<span class="sas-c">/* CLUSTERED SIDE-BY-SIDE PLOTS */</span>
+<span class="sas-k">ODS</span> GRAPHICS <span class="sas-k">ON</span> / WIDTH=<span class="sas-n">7</span><span class="sas-k">in</span> HEIGHT=<span class="sas-n">6</span><span class="sas-k">in</span>;
+
+<span class="sas-k">TITLE</span> <span class="sas-s">&#x27;Comparison of BEH_ARS by Intervention: Month 3 vs Month 6&#x27;</span>;
+<span class="sas-k">PROC</span> <span class="sas-k">SGPLOT</span> <span class="sas-k">DATA</span>=<span class="sas-p">cokeM3_6</span>;
+    <span class="sas-c">/* VBOX with Grouping and Clustering */</span>
+    <span class="sas-c">/* CATEGORY=TX_COND puts Interventation on the X-axis */</span>
+    <span class="sas-c">/* GROUP=MONTH splits each Interventation into Month 3 and 6 */</span>
+    <span class="sas-c">/* GROUPDISPLAY=CLUSTER places them side-by-side instead of stacked */</span>
+    VBOX BEH_ARS / CATEGORY=TX_COND 
+                   <span class="sas-k">GROUP</span>=MONTH 
+                   GROUPDISPLAY=CLUSTER
+                   MEANATTRS=(SYMBOL=DiamondFilled)
+                   OUTLIERATTRS=(SYMBOL=Circle); 
+                   
+    STYLEATTRS DATACONTRASTCOLORS=(CornflowerBlue Firebrick) 
+               DATACOLORS=(AliceBlue MistyRose);
+
+    <span class="sas-k">YAXIS</span> <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;BEH_ARS&quot;</span> GRID;
+    <span class="sas-k">XAXIS</span> <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Intervention&quot;</span>;
+    
+    KEYLEGEND / POSITION=TOPRIGHT NOBORDER <span class="sas-k">TITLE</span>=<span class="sas-s">&quot;Month&quot;</span>;
+	<span class="sas-k">FORMAT</span> TX_COND tx_fmt. MONTH month_fmt.;
+<span class="sas-k">RUN</span>;
+<span class="sas-k">TITLE</span>; 
+
+<span class="sas-k">ODS</span> GRAPHICS OFF;
+
+
+<span class="sas-k">ODS</span> GRAPHICS <span class="sas-k">ON</span> / WIDTH=<span class="sas-n">8</span><span class="sas-k">in</span> HEIGHT=<span class="sas-n">6</span><span class="sas-k">in</span>;
+
+<span class="sas-k">TITLE</span> <span class="sas-s">&#x27;BEH_ARS: Month 3 vs Month 6 (Interventions Combined)&#x27;</span>;
+<span class="sas-k">PROC</span> <span class="sas-k">SGPLOT</span> <span class="sas-k">DATA</span>=<span class="sas-p">cokeM3_6</span>;
+    <span class="sas-c">/* VBOX with CATEGORY=MONTH places the two timepoints on the X-axis */</span>
+    VBOX BEH_ARS / CATEGORY=MONTH 
+                   MEANATTRS=(SYMBOL=DiamondFilled SIZE=<span class="sas-n">10</span>)
+                   OUTLIERATTRS=(SYMBOL=Circle);
+                   
+    STYLEATTRS DATACONTRASTCOLORS=(DarkBlue) 
+               DATACOLORS=(CornflowerBlue);
+
+    <span class="sas-k">YAXIS</span> <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;BEH_ARS&quot;</span> GRID;
+    <span class="sas-k">XAXIS</span> <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Month&quot;</span>;
+<span class="sas-k">RUN</span>;
+<span class="sas-k">TITLE</span>; 
+
+<span class="sas-k">ODS</span> GRAPHICS OFF;
+
+
+<span class="sas-k">PROC</span> <span class="sas-k">MEANS</span> <span class="sas-k">DATA</span>=<span class="sas-p">cokeM3_6</span> NWAY <span class="sas-k">NOPRINT</span>;
+    <span class="sas-k">CLASS</span> MONTH TX_COND GENDER;
+    <span class="sas-k">VAR</span> BEH_ARS;
+    <span class="sas-k">OUTPUT</span> <span class="sas-k">OUT</span>=means_data <span class="sas-k">MEAN</span>=MeanScore;
+<span class="sas-k">RUN</span>;
+
+<span class="sas-k">PROC</span> <span class="sas-p">SORT</span> <span class="sas-k">DATA</span>=<span class="sas-p">means_data</span>;
+    <span class="sas-k">BY</span> TX_COND MONTH GENDER;
+<span class="sas-k">RUN</span>;
+
+
+<span class="sas-c">/* 
+ Interaction Plot: Intervention x Gender over Month
+
+ Check if Intervention effect depends on Gender.
+ Crossing lines (Interaction) vs Parallel lines (No Interaction).
+
+*/</span>
+
+<span class="sas-k">TITLE</span> <span class="sas-s">&#x27;Interaction Plot: Intervention x Gender over Month&#x27;</span>;
+<span class="sas-k">PROC</span> <span class="sas-p">SGPANEL</span> <span class="sas-k">DATA</span>=<span class="sas-p">means_data</span>;
+    <span class="sas-c">/* Panel by Treatment to see the trajectory for each condition side-by-side */</span>
+    PANELBY TX_COND / COLUMNS=<span class="sas-n">4</span> NOVARNAME;
+    
+    <span class="sas-c">/* X-Axis = Month (Timepoint), Group = Gender */</span>
+    <span class="sas-c">/* This visualizes the Gender x Time interaction within each Intervention */</span>
+    SERIES X=MONTH Y=MeanScore / <span class="sas-k">GROUP</span>=GENDER 
+                                 MARKERS 
+                                 MARKERATTRS=(SIZE=<span class="sas-n">10</span> SYMBOL=CircleFilled)
+                                 LINEATTRS=(THICKNESS=<span class="sas-n">3</span>);
+                                   
+    ROWAXIS <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Mean BEH_ARS&quot;</span> GRID;
+    COLAXIS <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Month&quot;</span> MIN=<span class="sas-n">3</span> MAX=<span class="sas-n">6</span> VALUES=(<span class="sas-n">3</span> to <span class="sas-n">6</span> <span class="sas-k">by</span> <span class="sas-n">3</span>);
+    KEYLEGEND / <span class="sas-k">TITLE</span>=<span class="sas-s">&quot;Gender&quot;</span>;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+<span class="sas-k">RUN</span>;
+<span class="sas-k">TITLE</span>; 
+
+
+
+<span class="sas-k">PROC</span> <span class="sas-k">MEANS</span> <span class="sas-k">DATA</span>=<span class="sas-p">cokeM3_6</span> NWAY <span class="sas-k">NOPRINT</span>;
+    <span class="sas-k">CLASS</span> MONTH TX_COND RACE;
+    <span class="sas-k">VAR</span> BEH_ARS;
+    <span class="sas-k">OUTPUT</span> <span class="sas-k">OUT</span>=means_data2 <span class="sas-k">MEAN</span>=MeanScore;
+<span class="sas-k">RUN</span>;
+
+<span class="sas-k">PROC</span> <span class="sas-p">SORT</span> <span class="sas-k">DATA</span>=<span class="sas-p">means_data2</span>;
+    <span class="sas-k">BY</span> TX_COND MONTH RACE;
+<span class="sas-k">RUN</span>;
+
+
+<span class="sas-c">/* 
+ Interaction Plot: Intervention x Race over Month
+
+ Check if Intervention effect depends on Race.
+ Crossing lines (Interaction) vs Parallel lines (No Interaction).
+
+*/</span>
+
+<span class="sas-k">TITLE</span> <span class="sas-s">&#x27;Interaction Plot: Intervention x Race over Month&#x27;</span>;
+<span class="sas-k">PROC</span> <span class="sas-p">SGPANEL</span> <span class="sas-k">DATA</span>=<span class="sas-p">means_data2</span>;
+    <span class="sas-c">/* Panel by Treatment to see the trajectory for each condition side-by-side */</span>
+    PANELBY TX_COND / COLUMNS=<span class="sas-n">4</span> NOVARNAME;
+    
+    <span class="sas-c">/* X-Axis = Month, Group = Race */</span>
+    <span class="sas-c">/* This visualizes the Race x Time interaction within each Intervention */</span>
+    SERIES X=MONTH Y=MeanScore / <span class="sas-k">GROUP</span>=RACE 
+                                 MARKERS 
+                                 MARKERATTRS=(SIZE=<span class="sas-n">10</span> SYMBOL=CircleFilled)
+                                 LINEATTRS=(THICKNESS=<span class="sas-n">3</span>);
+                                   
+    ROWAXIS <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Mean BEH_ARS&quot;</span> GRID;
+    COLAXIS <span class="sas-k">LABEL</span>=<span class="sas-s">&quot;Month&quot;</span> MIN=<span class="sas-n">3</span> MAX=<span class="sas-n">6</span> VALUES=(<span class="sas-n">3</span> to <span class="sas-n">6</span> <span class="sas-k">by</span> <span class="sas-n">3</span>);
+    KEYLEGEND / <span class="sas-k">TITLE</span>=<span class="sas-s">&quot;Race&quot;</span>;
+	<span class="sas-k">format</span> GENDER genderfmt.;
+	<span class="sas-k">format</span> RACE racefmt.;
+	<span class="sas-k">format</span> TX_COND tx_condfmt.;
+<span class="sas-k">RUN</span>;
+<span class="sas-k">TITLE</span>; 
+
+</pre>
+    </div>
+  </details>
+</section>
+
+<section>
+  <h2>SAS to Python</h2>
+  <div class="scroll"><table class="stats">
+    <caption>The equivalences the notebook relies on.</caption>
+    <thead><tr><th>SAS</th><th>Python</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><code>PROC GLM ... MODEL y = A x</code></td><td><code>smf.ols("y ~ C(A) + x")</code></td><td>ANCOVA. Both drop rows missing any model term</td></tr>
+      <tr><td><code>CLASS A</code></td><td><code>C(A, Treatment(ref))</code></td><td>SAS and statsmodels pick different default references; set it explicitly or contrasts will not match</td></tr>
+      <tr><td><code>LSMEANS A / PDIFF</code></td><td><code>get_prediction</code> on a covariate-mean grid</td><td>Adjusted means</td></tr>
+      <tr><td><code>MEANS A / HOVTEST=LEVENE</code></td><td><code>scipy.stats.levene(..., center="median")</code></td><td>SAS defaults to the median form</td></tr>
+      <tr><td><code>PROC UNIVARIATE NORMAL</code></td><td><code>scipy.stats.shapiro</code></td><td>Test the residuals of the model you report</td></tr>
+      <tr><td><code>PROC MIXED / TYPE=AR(1)</code></td><td><code>MixedLM</code>, or GEE</td><td>statsmodels has no direct AR(1) repeated-measures equivalent</td></tr>
+      <tr><td><code>OUTPUT OUT=d R=residuals</code></td><td><code>fit.resid</code></td><td></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Rebuilding this site</h2>
+  <p>Stages that need the trial data write aggregate results into <code>tools/derived/</code>,
+  which is committed, so the pages rebuild on any checkout without it.</p>
+  <div class="codewrap">
+    <div class="head"><span>From the repository root</span><span>shell</span></div>
+    <pre class="code">bash tools/build.sh          # rebuild the pages from committed data
+bash tools/build.sh --all    # also recompute from the trial data</pre>
+  </div>
+</section>
+
+</div></main>
+<footer class="site"><div class="wrap">
+  <p>Analysis and site by John Fisher. Data from the NIDA Collaborative Cocaine Treatment Study.</p>
+</div></footer>
+</body>
+</html>

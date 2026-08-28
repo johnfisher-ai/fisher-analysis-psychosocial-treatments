@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Write-Up &middot; Psychosocial Treatments for Cocaine Dependence</title>
+<meta name="description" content="The original presentation of this analysis, and how the site's figures relate to it.">
+<link rel="canonical" href="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/writeup.html">
+<meta name="author" content="John Fisher">
+<meta name="theme-color" content="#2f5d94">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Psychosocial Treatments for Cocaine Dependence">
+<meta property="og:title" content="The Write-Up">
+<meta property="og:description" content="The original presentation of the analysis, and how the site&#x27;s figures relate to it.">
+<meta property="og:url" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/writeup.html">
+<meta property="og:image" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Analysis of psychosocial treatments for cocaine dependence. Four arms, 487 patients randomized, ANCOVA at months 3 and 6.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Write-Up">
+<meta name="twitter:description" content="The original presentation of the analysis, and how the site&#x27;s figures relate to it.">
+<meta name="twitter:image" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/assets/img/social-card.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="kicker">The original presentation</p>
+  <h1>Analysis of Psychosocial Treatments for Cocaine Dependence</h1>
+  <p class="byline">John Fisher. December 9, 2025.</p>
+</div></header>
+<nav class="site"><div class="wrap">
+    <a href="./">Overview</a>
+    <a href="analysis.html">The analysis</a>
+    <a href="code.html">The code</a>
+    <a href="writeup.html" aria-current="page">The write-up</a>
+    <a href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments">Repository</a>
+</div></nav>
+<main><div class="wrap">
+
+<section>
+  <h2>The document</h2>
+  <p>The analysis was originally presented as a slide deck covering the trial background,
+  the four arms, the ANCOVA models at both timepoints, the interaction analyses and the
+  longitudinal model.</p>
+  <p>
+    <a class="cta" href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments/blob/main/docs/analysis_of_psychosocial_treatments.pdf">Presentation (PDF)</a>
+    <a class="cta" href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments/blob/main/docs/analysis_of_psychosocial_treatments.pptx">Slide deck</a>
+    <a class="cta" href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments/blob/main/output/psychosocial_treatments_results.pdf">Executed SAS output</a>
+  </p>
+</section>
+
+<section>
+  <h2>How the site relates to it</h2>
+  <p>The <a href="analysis.html">analysis page</a> is not a restatement of the deck. Every
+  model in it was recomputed from the trial data, and the published figures reproduce
+  exactly: R&sup2; of 0.343 and 0.252, F of 37.45 and 27.34, treatment p of .0110
+  and .2580, and the adjusted subgroup means to two decimal places.</p>
+  <p>What the site adds is the material a reader needs to weigh those numbers:</p>
+  <div class="scroll"><table class="stats">
+    <caption>What the site adds to the original presentation.</caption>
+    <thead><tr><th>Addition</th><th>Why it matters here</th></tr></thead>
+    <tbody>
+      <tr><td class="item">Retention by arm</td><td>Only 60% and 68% of randomized patients reach the two analyses. The comparison between timepoints depends on who remained.</td></tr>
+      <tr><td class="item">Confidence intervals on every contrast</td><td>A p-value alone does not show how large the plausible range of effects is at this sample size.</td></tr>
+      <tr><td class="item">Assumption checks on the reported model</td><td>The original tested residuals from a model without the covariate. On the reported model the month 6 violation does not appear.</td></tr>
+      <tr><td class="item">Cell sizes with every subgroup estimate</td><td>The largest subgroup gap rests on 14 and 10 patients out of 16 cells.</td></tr>
+      <tr><td class="item">An explicit statement about multiplicity</td><td>The subgroup finding is the most extreme cell in a large family of tests.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Where the site's reading differs from the deck's, the difference is one of confidence
+  rather than of arithmetic. The numbers agree. The site is more cautious about what the
+  subgroup results can carry, and more explicit about what the missing patients mean.</p>
+</section>
+
+<section>
+  <h2>About the data</h2>
+  <div class="note">
+    <p>The analysis uses patient-level data from the NIDA Collaborative Cocaine Treatment
+    Study, which is restricted and not redistributable. It is not in this repository and is
+    not published here in any form. Everything on this site is aggregate.</p>
+  </div>
+</section>
+
+</div></main>
+<footer class="site"><div class="wrap">
+  <p>Analysis, presentation and site by John Fisher.</p>
+</div></footer>
+</body>
+</html>

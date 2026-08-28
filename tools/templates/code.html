@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Code &middot; Psychosocial Treatments for Cocaine Dependence</title>
+<meta name="description" content="The SAS program behind the analysis, with a Python notebook that reproduces the models.">
+{meta}
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="kicker">SAS and Python</p>
+  <h1>The code</h1>
+  <p class="byline">The SAS program that produced the analysis, and a Python notebook that
+     reproduces the models.</p>
+</div></header>
+<nav class="site"><div class="wrap">
+{nav}
+</div></nav>
+<main><div class="wrap">
+
+<section>
+  <h2>Run it in the browser</h2>
+  <p>The notebook implements the ANCOVA at both timepoints, the interaction models, the
+  adjusted means, and the checks the site adds: retention by arm, assumption tests on the
+  reported model's residuals, and cell sizes behind every subgroup estimate.</p>
+  <p>
+    <a class="cta" href="{colab}">Open in Colab</a>
+    <a class="cta" href="{repo}/blob/main/notebooks/psychosocial_treatments_analysis.ipynb">View on GitHub</a>
+  </p>
+  <div class="note">
+    <p><strong>The notebook runs on synthetic data.</strong> The trial data is restricted
+    patient-level clinical information and cannot be redistributed, so the notebook
+    generates a dataset from this study's published aggregates: the same four arms, the same
+    baseline-to-outcome relationship, and comparable retention.</p>
+    <p>Numbers it produces are therefore simulated and are not the study's results. The real
+    figures are on the <a href="analysis.html">analysis page</a> and in the executed SAS
+    output. A flag at the top switches the notebook onto the real data for anyone with an
+    authorised copy.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The pipeline</h2>
+  <div class="pipe">
+    <div class="step"><span class="n">1</span><div><strong>Import and subset</strong>
+      <p>Read the trial dataset and take one timepoint at a time. Month 3 and month 6 are
+      analysed as separate cross-sections.</p></div></div>
+    <div class="step"><span class="n">2</span><div><strong>Describe</strong>
+      <p><code>PROC MEANS</code> by arm, then homogeneity of variance with Levene's test.</p></div></div>
+    <div class="step"><span class="n">3</span><div><strong>Model</strong>
+      <p><code>PROC GLM</code> with the outcome on arm plus the baseline covariate. This is
+      the model the results come from.</p></div></div>
+    <div class="step"><span class="n">4</span><div><strong>Interactions</strong>
+      <p>Two-way and three-way models adding gender and race, with <code>LSMEANS</code> for
+      the cell estimates.</p></div></div>
+    <div class="step"><span class="n">5</span><div><strong>Longitudinal</strong>
+      <p><code>PROC MIXED</code> across months 3 and 6 with an autoregressive covariance
+      structure and patient as the subject effect.</p></div></div>
+  </div>
+  <div class="note">
+    <p><strong>Two changes were made before publishing the program.</strong> The
+    <code>LIBNAME</code> pointed at a Windows path on a university virtual desktop and
+    contained an account identifier; it is now a <code>&amp;datapath.</code> macro variable
+    set at the top. A header comment and a <code>title</code> statement carrying an internal
+    project label were removed, the <code>title</code> because it would otherwise print on
+    every page of the output.</p>
+    <p>Two <code>proc print</code> statements that would display patient rows are present in
+    the original and are commented out. They must stay that way: their output would not be
+    publishable.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The SAS program</h2>
+  <p class="mono-name"><code>psychosocial_treatments_analysis.sas</code>, {sas_lines} lines.</p>
+  <p>
+    <a class="cta" href="{repo}/blob/main/sas/psychosocial_treatments_analysis.sas">Source on GitHub</a>
+    <a class="cta" href="{repo}/blob/main/output/psychosocial_treatments_results.pdf">Executed output</a>
+  </p>
+  <details class="src">
+    <summary>Show the full program ({sas_lines} lines)</summary>
+    <div class="codewrap">
+      <div class="head"><code>psychosocial_treatments_analysis.sas</code><span>SAS</span></div>
+      <pre class="code clip">{sas_source}</pre>
+    </div>
+  </details>
+</section>
+
+<section>
+  <h2>SAS to Python</h2>
+  <div class="scroll"><table class="stats">
+    <caption>The equivalences the notebook relies on.</caption>
+    <thead><tr><th>SAS</th><th>Python</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><code>PROC GLM ... MODEL y = A x</code></td><td><code>smf.ols("y ~ C(A) + x")</code></td><td>ANCOVA. Both drop rows missing any model term</td></tr>
+      <tr><td><code>CLASS A</code></td><td><code>C(A, Treatment(ref))</code></td><td>SAS and statsmodels pick different default references; set it explicitly or contrasts will not match</td></tr>
+      <tr><td><code>LSMEANS A / PDIFF</code></td><td><code>get_prediction</code> on a covariate-mean grid</td><td>Adjusted means</td></tr>
+      <tr><td><code>MEANS A / HOVTEST=LEVENE</code></td><td><code>scipy.stats.levene(..., center="median")</code></td><td>SAS defaults to the median form</td></tr>
+      <tr><td><code>PROC UNIVARIATE NORMAL</code></td><td><code>scipy.stats.shapiro</code></td><td>Test the residuals of the model you report</td></tr>
+      <tr><td><code>PROC MIXED / TYPE=AR(1)</code></td><td><code>MixedLM</code>, or GEE</td><td>statsmodels has no direct AR(1) repeated-measures equivalent</td></tr>
+      <tr><td><code>OUTPUT OUT=d R=residuals</code></td><td><code>fit.resid</code></td><td></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Rebuilding this site</h2>
+  <p>Stages that need the trial data write aggregate results into <code>tools/derived/</code>,
+  which is committed, so the pages rebuild on any checkout without it.</p>
+  <div class="codewrap">
+    <div class="head"><span>From the repository root</span><span>shell</span></div>
+    <pre class="code">bash tools/build.sh          # rebuild the pages from committed data
+bash tools/build.sh --all    # also recompute from the trial data</pre>
+  </div>
+</section>
+
+</div></main>
+<footer class="site"><div class="wrap">
+  <p>Analysis and site by John Fisher. Data from the NIDA Collaborative Cocaine Treatment Study.</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Statistical Analysis &middot; Psychosocial Treatments for Cocaine Dependence</title>
+<meta name="description" content="ANCOVA at two timepoints with effect sizes and intervals, retention, assumption checks on the correct residuals, and the cell sizes behind the subgroup findings.">
+<link rel="canonical" href="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/analysis.html">
+<meta name="author" content="John Fisher">
+<meta name="theme-color" content="#2f5d94">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Psychosocial Treatments for Cocaine Dependence">
+<meta property="og:title" content="The Statistical Analysis">
+<meta property="og:description" content="ANCOVA at two timepoints with effect sizes and intervals, retention, assumption checks on the correct residuals, and the cell sizes behind the subgroup findings.">
+<meta property="og:url" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/analysis.html">
+<meta property="og:image" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Analysis of psychosocial treatments for cocaine dependence. Four arms, 487 patients randomized, ANCOVA at months 3 and 6.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Statistical Analysis">
+<meta name="twitter:description" content="ANCOVA at two timepoints with effect sizes and intervals, retention, assumption checks on the correct residuals, and the cell sizes behind the subgroup findings.">
+<meta name="twitter:image" content="https://johnfisher-ai.github.io/fisher-analysis-psychosocial-treatments/assets/img/social-card.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="kicker">Statistical analysis</p>
+  <h1>Psychosocial Treatments for Cocaine Dependence</h1>
+  <p class="byline">John Fisher. Every model reproduced from the trial data, with the checks
+     the design requires.</p>
+</div></header>
+<nav class="site"><div class="wrap">
+    <a href="./">Overview</a>
+    <a href="analysis.html" aria-current="page">The analysis</a>
+    <a href="code.html">The code</a>
+    <a href="writeup.html">The write-up</a>
+    <a href="https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments">Repository</a>
+</div></nav>
+<main><div class="wrap">
+
+<section>
+  <h2>Summary</h2>
+  <div class="note">
+    <p>487 patients were randomized across four arms. At month 3, 292 had a usable
+    outcome and baseline; at month 6, 329. Adjusting for baseline, the arms differ at
+    month 3 (p = .0110) and do not at month 6 (p = .2580).</p>
+    <p>Two things qualify that. Only 60% and 68% of randomized patients reach
+    the two analyses, though the loss is even across arms. And the normality violation
+    reported at month 6 does not survive being tested on the residuals of the model that
+    was actually reported.</p>
+  </div>
+</section>
+
+<section>
+  <h2>1. Who is in each analysis</h2>
+  <p>This is a six-month trial in cocaine dependence, so retention is the first thing to
+  establish. Roughly a third of randomized patients are missing from each cross-section.</p>
+  <figure><div class="figbox"><svg class="fig" viewBox="0 0 800 250" role="img" aria-label="Retention by arm">
+<text class="ttl" x="0.0" y="16.0" text-anchor="start">How many randomized patients reach each analysis</text>
+<text class="sub" x="0.0" y="33.0" text-anchor="start">Of 487 randomized. Bars show the share with a usable score at that month.</text>
+<rect x="660" y="7" width="10" height="10" rx="2" class="m1f"/><text class="leg" x="674.0" y="16.0" text-anchor="start">Month 3</text>
+<rect x="738" y="7" width="10" height="10" rx="2" class="m2f"/><text class="leg" x="752.0" y="16.0" text-anchor="start">Month 6</text>
+<text class="lab" x="176.0" y="66.0" text-anchor="end">IDC+GDC</text>
+<rect class="m1f" x="190" y="53" width="258.5" height="8" rx="2"/>
+<text class="val" x="456.5" y="60.0" text-anchor="start">56%  (68/121)</text>
+<rect class="m2f" x="190" y="63" width="288.9" height="8" rx="2"/>
+<text class="val" x="486.9" y="70.0" text-anchor="start">63%  (76/121)</text>
+<text class="lab" x="176.0" y="96.0" text-anchor="end">CT+GDC</text>
+<rect class="m1f" x="190" y="83" width="286.1" height="8" rx="2"/>
+<text class="val" x="484.1" y="90.0" text-anchor="start">62%  (74/119)</text>
+<rect class="m2f" x="190" y="93" width="332.6" height="8" rx="2"/>
+<text class="val" x="530.6" y="100.0" text-anchor="start">72%  (86/119)</text>
+<text class="lab" x="176.0" y="126.0" text-anchor="end">SE+GDC</text>
+<rect class="m1f" x="190" y="113" width="263.6" height="8" rx="2"/>
+<text class="val" x="461.6" y="120.0" text-anchor="start">57%  (71/124)</text>
+<rect class="m2f" x="190" y="123" width="311.4" height="8" rx="2"/>
+<text class="val" x="509.4" y="130.0" text-anchor="start">68%  (84/124)</text>
+<text class="lab" x="176.0" y="156.0" text-anchor="end">GDC</text>
+<rect class="m1f" x="190" y="143" width="295.3" height="8" rx="2"/>
+<text class="val" x="493.3" y="150.0" text-anchor="start">64%  (79/123)</text>
+<rect class="m2f" x="190" y="153" width="310.5" height="8" rx="2"/>
+<text class="val" x="508.5" y="160.0" text-anchor="start">68%  (83/123)</text>
+<line class="axis" x1="190" y1="46" x2="190" y2="166"/>
+</svg></div>
+    <figcaption>Figure 1. Share of randomized patients with a usable score at each month.</figcaption></figure>
+  <div class="scroll"><table class="stats">
+    <caption>Retention by arm. Analysed means a non-missing outcome and baseline.</caption>
+    <thead><tr><th>Arm</th><th class="num">Randomized</th><th class="num">Month 3</th>
+      <th class="num">%</th><th class="num">Month 6</th><th class="num">%</th></tr></thead>
+    <tbody>
+<tr><td class="item">IDC+GDC</td><td class="num">121</td><td class="num">68</td><td class="num">56%</td><td class="num">76</td><td class="num">63%</td></tr><tr><td class="item">CT+GDC</td><td class="num">119</td><td class="num">74</td><td class="num">62%</td><td class="num">86</td><td class="num">72%</td></tr><tr><td class="item">SE+GDC</td><td class="num">124</td><td class="num">71</td><td class="num">57%</td><td class="num">84</td><td class="num">68%</td></tr><tr><td class="item">GDC</td><td class="num">123</td><td class="num">79</td><td class="num">64%</td><td class="num">83</td><td class="num">68%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Retention does not differ significantly by arm at either timepoint (chi-squared
+  p = .52 at month 3, p = .48 at month 6). That is the reassuring version: the
+  arms are not losing patients at different rates, so the comparison is not obviously
+  distorted.</p>
+  <p>It is not the whole story. Patients who stay in an addiction trial differ from those
+  who leave in ways a balance test cannot see, and the month 6 group is not the month 3
+  group. A treatment effect that appears at one timepoint and not the other could reflect
+  the treatment, or it could reflect who was still there to measure. These data cannot
+  separate those.</p>
+</section>
+
+<section>
+  <h2>2. The primary comparison</h2>
+  <p>Each timepoint is analysed by ANCOVA: outcome on treatment arm, adjusted for the
+  patient's own baseline score. Differences below are against group drug counselling alone.</p>
+  <div class="scroll"><table class="stats">
+    <caption>ANCOVA at each timepoint. Arm rows show the adjusted difference from GDC with a 95% interval.</caption>
+    <thead><tr><th>Model / contrast</th><th class="num">n</th><th class="num">R&sup2;</th>
+      <th class="num">F</th><th class="num">95% CI</th><th class="num">p</th>
+      <th class="num">Baseline p</th></tr></thead>
+    <tbody>
+<tr class="tag-row"><td class="item"><strong>Month 3</strong></td><td class="num">292</td><td class="num">0.343</td><td class="num">37.45</td><td class="num">&lt;.0001</td><td class="num">.0110</td><td class="num">&lt;.0001</td></tr><tr><td class="item">&nbsp;&nbsp;IDC+GDC vs GDC</td><td class="num"></td><td class="num" colspan="2">+2.50</td><td class="num">0.15 to 4.86</td><td class="num">.0368</td><td class="num"></td></tr><tr><td class="item">&nbsp;&nbsp;CT+GDC vs GDC</td><td class="num"></td><td class="num" colspan="2">-1.06</td><td class="num">-3.36 to 1.24</td><td class="num">.3648</td><td class="num"></td></tr><tr><td class="item">&nbsp;&nbsp;SE+GDC vs GDC</td><td class="num"></td><td class="num" colspan="2">-1.07</td><td class="num">-3.40 to 1.25</td><td class="num">.3640</td><td class="num"></td></tr><tr class="tag-row"><td class="item"><strong>Month 6</strong></td><td class="num">329</td><td class="num">0.252</td><td class="num">27.34</td><td class="num">&lt;.0001</td><td class="num">.2580</td><td class="num">&lt;.0001</td></tr><tr><td class="item">&nbsp;&nbsp;IDC+GDC vs GDC</td><td class="num"></td><td class="num" colspan="2">+0.35</td><td class="num">-2.07 to 2.78</td><td class="num">.7747</td><td class="num"></td></tr><tr><td class="item">&nbsp;&nbsp;CT+GDC vs GDC</td><td class="num"></td><td class="num" colspan="2">-1.43</td><td class="num">-3.78 to 0.92</td><td class="num">.2312</td><td class="num"></td></tr><tr><td class="item">&nbsp;&nbsp;SE+GDC vs GDC</td><td class="num"></td><td class="num" colspan="2">-1.63</td><td class="num">-4.00 to 0.73</td><td class="num">.1754</td><td class="num"></td></tr>
+    </tbody>
+  </table></div>
+  <p>At month 3 the model explains 0.343 of the variance and treatment matters
+  (p = .0110). At month 6 it explains 0.252 and treatment does not (p = .2580).
+  Baseline is overwhelmingly significant at both. Note what that means: most of what the
+  model explains is the patient, not the therapy.</p>
+</section>
+
+<section>
+  <h2>3. Assumptions, and a check that was run on the wrong model</h2>
+  <p>The original analysis tested residual normality and found a violation at month 6, then
+  investigated a Box-Cox transformation and concluded none was needed. Reproducing that
+  turned up something worth reporting.</p>
+  <p>The normality check was run on residuals from a model containing treatment only. The
+  model actually reported includes the baseline covariate. Those are different models with
+  different residuals, and the assumption belongs to the model you report.</p>
+  <figure><div class="figbox"><svg class="fig" viewBox="0 0 800 210" role="img" aria-label="Normality test by model">
+<text class="ttl" x="0.0" y="16.0" text-anchor="start">Which residuals were tested for normality</text>
+<text class="sub" x="0.0" y="33.0" text-anchor="start">Shapiro-Wilk p. Below .05 the test rejects normality. Higher is better.</text>
+<text class="lab" x="286.0" y="70.0" text-anchor="end">Month 3, model without the covariate</text>
+<rect class="m2f" x="300" y="58" width="164.5" height="16" rx="3"/>
+<text class="val" x="473.5" y="70.0" text-anchor="start">p = 0.2668</text>
+<text class="lab" x="286.0" y="104.0" text-anchor="end">Month 3, the reported ANCOVA</text>
+<rect class="m1f" x="300" y="92" width="76.3" height="16" rx="3"/>
+<text class="val" x="385.3" y="104.0" text-anchor="start">p = 0.1238</text>
+<text class="lab" x="286.0" y="138.0" text-anchor="end">Month 6, model without the covariate</text>
+<rect class="m2f" x="300" y="126" width="2.9" height="16" rx="3"/>
+<text class="val" x="311.9" y="138.0" text-anchor="start">p = 0.0047   rejects</text>
+<text class="lab" x="286.0" y="172.0" text-anchor="end">Month 6, the reported ANCOVA</text>
+<rect class="m1f" x="300" y="160" width="264.2" height="16" rx="3"/>
+<text class="val" x="573.2" y="172.0" text-anchor="start">p = 0.4285</text>
+<line class="zero" x1="330.8" y1="50" x2="330.8" y2="182"/>
+<text class="ax" x="330.8" y="44.0" text-anchor="middle">.05</text>
+</svg></div>
+    <figcaption>Figure 2. Shapiro-Wilk p for each set of residuals. Only the model without the covariate rejects.</figcaption></figure>
+  <p>At month 6 the residuals of the treatment-only model reject normality (p = .0047),
+  while the residuals of the reported ANCOVA do not (p = .4285). At month 3 neither
+  rejects (.2668 and .1238). So the violation that prompted the transformation
+  work was a property of a model that was not being reported. The reported models satisfy
+  the assumption.</p>
+  <p>Variances are homogeneous across arms at both timepoints (Levene p = .30 and
+  p = .37).</p>
+  <div class="note">
+    <p>This does not overturn anything. The Box-Cox investigation concluded no
+    transformation was needed, which is the same place this ends up. It is worth recording
+    because the reasoning is what a reader would rely on, and the reasoning tested the
+    wrong residuals.</p>
+  </div>
+</section>
+
+<section>
+  <h2>4. Subgroups, and how much weight they hold</h2>
+  <p>The analysis also tested whether treatment effects depend on gender and race, through
+  two-way and three-way interaction models. A striking difference appears at month 6, and it
+  needs its denominators attached.</p>
+  <figure><div class="figbox"><svg class="fig" viewBox="0 0 820 482" role="img" aria-label="Every subgroup at month 6, with the patients behind it">
+<text class="ttl" x="0.0" y="16.0" text-anchor="start">Every subgroup at month 6, with the patients behind it</text>
+<text class="sub" x="0.0" y="33.0" text-anchor="start">Adjusted means for all 16 arm x gender x race cells. Intervals widen as cells shrink.</text>
+<line class="grid" x1="372.0" y1="44" x2="372.0" y2="426"/>
+<text class="ax" x="372.0" y="466.0" text-anchor="middle">40</text>
+<line class="grid" x1="462.0" y1="44" x2="462.0" y2="426"/>
+<text class="ax" x="462.0" y="466.0" text-anchor="middle">45</text>
+<line class="grid" x1="552.0" y1="44" x2="552.0" y2="426"/>
+<text class="ax" x="552.0" y="466.0" text-anchor="middle">50</text>
+<line class="grid" x1="642.0" y1="44" x2="642.0" y2="426"/>
+<text class="ax" x="642.0" y="466.0" text-anchor="middle">55</text>
+<line class="grid" x1="732.0" y1="44" x2="732.0" y2="426"/>
+<text class="ax" x="732.0" y="466.0" text-anchor="middle">60</text>
+<text class="lab" x="286.0" y="62.0" text-anchor="end">CT+GDC  F Non-Caucasia  n=10</text>
+<line class="ci" x1="347.3" y1="58" x2="520.1" y2="58"/>
+<line class="ci" x1="347.3" y1="54" x2="347.3" y2="62"/>
+<line class="ci" x1="520.1" y1="54" x2="520.1" y2="62"/>
+<circle cx="433.7" cy="58" r="5" class="m1"/>
+<text class="val" x="531.1" y="62.0" text-anchor="start">43.43</text>
+<text class="lab" x="286.0" y="86.0" text-anchor="end">SE+GDC  M Caucasian  n=29</text>
+<line class="ci" x1="448.7" y1="82" x2="550.2" y2="82"/>
+<line class="ci" x1="448.7" y1="78" x2="448.7" y2="86"/>
+<line class="ci" x1="550.2" y1="78" x2="550.2" y2="86"/>
+<circle cx="499.4" cy="82" r="5" class="m1"/>
+<text class="val" x="561.2" y="86.0" text-anchor="start">47.08</text>
+<text class="lab" x="286.0" y="110.0" text-anchor="end">SE+GDC  M Non-Caucasia  n=36</text>
+<line class="ci" x1="453.9" y1="106" x2="545.0" y2="106"/>
+<line class="ci" x1="453.9" y1="102" x2="453.9" y2="110"/>
+<line class="ci" x1="545.0" y1="102" x2="545.0" y2="110"/>
+<circle cx="499.4" cy="106" r="5" class="m1"/>
+<text class="val" x="556.0" y="110.0" text-anchor="start">47.08</text>
+<text class="lab" x="286.0" y="134.0" text-anchor="end">CT+GDC  M Caucasian  n=33</text>
+<line class="ci" x1="472.4" y1="130" x2="567.7" y2="130"/>
+<line class="ci" x1="472.4" y1="126" x2="472.4" y2="134"/>
+<line class="ci" x1="567.7" y1="126" x2="567.7" y2="134"/>
+<circle cx="520.0" cy="130" r="5" class="m1"/>
+<text class="val" x="578.7" y="134.0" text-anchor="start">48.22</text>
+<text class="lab" x="286.0" y="158.0" text-anchor="end">IDC+GDC  F Caucasian  n=9</text>
+<line class="ci" x1="430.9" y1="154" x2="613.0" y2="154"/>
+<line class="ci" x1="430.9" y1="150" x2="430.9" y2="158"/>
+<line class="ci" x1="613.0" y1="150" x2="613.0" y2="158"/>
+<circle cx="521.9" cy="154" r="5" class="m1"/>
+<text class="val" x="624.0" y="158.0" text-anchor="start">48.33</text>
+<text class="lab" x="286.0" y="182.0" text-anchor="end">IDC+GDC  M Caucasian  n=25</text>
+<line class="ci" x1="470.6" y1="178" x2="580.1" y2="178"/>
+<line class="ci" x1="470.6" y1="174" x2="470.6" y2="182"/>
+<line class="ci" x1="580.1" y1="174" x2="580.1" y2="182"/>
+<circle cx="525.4" cy="178" r="5" class="m1"/>
+<text class="val" x="591.1" y="182.0" text-anchor="start">48.52</text>
+<text class="lab" x="286.0" y="206.0" text-anchor="end">CT+GDC  M Non-Caucasia  n=35</text>
+<line class="ci" x1="487.9" y1="202" x2="580.3" y2="202"/>
+<line class="ci" x1="487.9" y1="198" x2="487.9" y2="206"/>
+<line class="ci" x1="580.3" y1="198" x2="580.3" y2="206"/>
+<circle cx="534.0" cy="202" r="5" class="m1"/>
+<text class="val" x="591.3" y="206.0" text-anchor="start">49.00</text>
+<text class="lab" x="286.0" y="230.0" text-anchor="end">GDC  M Non-Caucasia  n=33</text>
+<line class="ci" x1="486.8" y1="226" x2="582.1" y2="226"/>
+<line class="ci" x1="486.8" y1="222" x2="486.8" y2="230"/>
+<line class="ci" x1="582.1" y1="222" x2="582.1" y2="230"/>
+<circle cx="534.4" cy="226" r="5" class="m1"/>
+<text class="val" x="593.1" y="230.0" text-anchor="start">49.02</text>
+<text class="lab" x="286.0" y="254.0" text-anchor="end">GDC  F Caucasian  n=10</text>
+<line class="ci" x1="448.5" y1="250" x2="621.1" y2="250"/>
+<line class="ci" x1="448.5" y1="246" x2="448.5" y2="254"/>
+<line class="ci" x1="621.1" y1="246" x2="621.1" y2="254"/>
+<circle cx="534.9" cy="250" r="5" class="m1"/>
+<text class="val" x="632.1" y="254.0" text-anchor="start">49.05</text>
+<text class="lab" x="286.0" y="278.0" text-anchor="end">IDC+GDC  M Non-Caucasia  n=28</text>
+<line class="ci" x1="483.8" y1="274" x2="587.1" y2="274"/>
+<line class="ci" x1="483.8" y1="270" x2="483.8" y2="278"/>
+<line class="ci" x1="587.1" y1="270" x2="587.1" y2="278"/>
+<circle cx="535.4" cy="274" r="5" class="m1"/>
+<text class="val" x="598.1" y="278.0" text-anchor="start">49.08</text>
+<text class="lab" x="286.0" y="302.0" text-anchor="end">GDC  F Non-Caucasia  n=11</text>
+<line class="ci" x1="458.8" y1="298" x2="623.3" y2="298"/>
+<line class="ci" x1="458.8" y1="294" x2="458.8" y2="302"/>
+<line class="ci" x1="623.3" y1="294" x2="623.3" y2="302"/>
+<circle cx="541.0" cy="298" r="5" class="m1"/>
+<text class="val" x="634.3" y="302.0" text-anchor="start">49.39</text>
+<text class="lab" x="286.0" y="326.0" text-anchor="end">CT+GDC  F Caucasian  n=8</text>
+<line class="ci" x1="454.6" y1="322" x2="647.6" y2="322"/>
+<line class="ci" x1="454.6" y1="318" x2="454.6" y2="326"/>
+<line class="ci" x1="647.6" y1="318" x2="647.6" y2="326"/>
+<circle cx="551.1" cy="322" r="5" class="m1"/>
+<text class="val" x="658.6" y="326.0" text-anchor="start">49.95</text>
+<text class="lab" x="286.0" y="350.0" text-anchor="end">SE+GDC  F Caucasian  n=8</text>
+<line class="ci" x1="460.9" y1="346" x2="653.9" y2="346"/>
+<line class="ci" x1="460.9" y1="342" x2="460.9" y2="350"/>
+<line class="ci" x1="653.9" y1="342" x2="653.9" y2="350"/>
+<circle cx="557.4" cy="346" r="5" class="m1"/>
+<text class="val" x="664.9" y="350.0" text-anchor="start">50.30</text>
+<text class="lab" x="286.0" y="374.0" text-anchor="end">GDC  M Caucasian  n=29</text>
+<line class="ci" x1="509.5" y1="370" x2="610.9" y2="370"/>
+<line class="ci" x1="509.5" y1="366" x2="509.5" y2="374"/>
+<line class="ci" x1="610.9" y1="366" x2="610.9" y2="374"/>
+<circle cx="560.1" cy="370" r="5" class="m1"/>
+<text class="val" x="621.9" y="374.0" text-anchor="start">50.45</text>
+<text class="lab" x="286.0" y="398.0" text-anchor="end">SE+GDC  F Non-Caucasia  n=11</text>
+<line class="ci" x1="493.7" y1="394" x2="658.4" y2="394"/>
+<line class="ci" x1="493.7" y1="390" x2="493.7" y2="398"/>
+<line class="ci" x1="658.4" y1="390" x2="658.4" y2="398"/>
+<circle cx="575.9" cy="394" r="5" class="m1"/>
+<text class="val" x="669.4" y="398.0" text-anchor="start">51.33</text>
+<text class="lab" x="286.0" y="422.0" text-anchor="end">IDC+GDC  F Non-Caucasia  n=14</text>
+<line class="ci" x1="572.3" y1="418" x2="718.3" y2="418"/>
+<line class="ci" x1="572.3" y1="414" x2="572.3" y2="422"/>
+<line class="ci" x1="718.3" y1="414" x2="718.3" y2="422"/>
+<circle cx="645.4" cy="418" r="5" class="m1"/>
+<text class="val" x="729.3" y="422.0" text-anchor="start">55.19</text>
+<text class="ax" x="534.0" y="480.0" text-anchor="middle">Adjusted behaviour score</text>
+</svg></div>
+    <figcaption>Figure 3. All 16 subgroup cells at month 6, with the number of patients in each.</figcaption></figure>
+  <p>The highest adjusted mean is IDC+GDC at 55.19, the lowest is CT+GDC at
+  43.43, both among non-Caucasian women. That is a gap of 11.8 points, which would be
+  a large treatment effect if it were real.</p>
+  <p><strong>It rests on 14 and 10 patients.</strong> Splitting 329 patients
+  across four arms, two genders and two race categories leaves 16 cells, the smallest
+  holding 8. At month 3 the picture is worse: 6 of 16 cells hold
+  fewer than ten patients, the smallest 7.</p>
+  <div class="scroll"><table class="stats">
+    <caption>Adjusted means for every cell at month 6, ordered high to low. Shaded rows hold fewer than 12 patients.</caption>
+    <thead><tr><th>Arm</th><th>Gender</th><th>Race</th><th class="num">n</th>
+      <th class="num">Adjusted mean</th><th class="num">95% CI</th></tr></thead>
+    <tbody>
+<tr><td class="item">IDC+GDC</td><td>Female</td><td>Non-Caucasian</td><td class="num">14</td><td class="num">55.19</td><td class="num">51.13 to 59.24</td></tr><tr class="tag-row"><td class="item">SE+GDC</td><td>Female</td><td>Non-Caucasian</td><td class="num">11</td><td class="num">51.33</td><td class="num">46.76 to 55.91</td></tr><tr><td class="item">GDC</td><td>Male</td><td>Caucasian</td><td class="num">29</td><td class="num">50.45</td><td class="num">47.64 to 53.27</td></tr><tr class="tag-row"><td class="item">SE+GDC</td><td>Female</td><td>Caucasian</td><td class="num">8</td><td class="num">50.30</td><td class="num">44.94 to 55.66</td></tr><tr class="tag-row"><td class="item">CT+GDC</td><td>Female</td><td>Caucasian</td><td class="num">8</td><td class="num">49.95</td><td class="num">44.59 to 55.31</td></tr><tr class="tag-row"><td class="item">GDC</td><td>Female</td><td>Non-Caucasian</td><td class="num">11</td><td class="num">49.39</td><td class="num">44.82 to 53.96</td></tr><tr><td class="item">IDC+GDC</td><td>Male</td><td>Non-Caucasian</td><td class="num">28</td><td class="num">49.08</td><td class="num">46.21 to 51.95</td></tr><tr class="tag-row"><td class="item">GDC</td><td>Female</td><td>Caucasian</td><td class="num">10</td><td class="num">49.05</td><td class="num">44.25 to 53.84</td></tr><tr><td class="item">GDC</td><td>Male</td><td>Non-Caucasian</td><td class="num">33</td><td class="num">49.02</td><td class="num">46.38 to 51.67</td></tr><tr><td class="item">CT+GDC</td><td>Male</td><td>Non-Caucasian</td><td class="num">35</td><td class="num">49.00</td><td class="num">46.44 to 51.57</td></tr><tr><td class="item">IDC+GDC</td><td>Male</td><td>Caucasian</td><td class="num">25</td><td class="num">48.52</td><td class="num">45.48 to 51.56</td></tr><tr class="tag-row"><td class="item">IDC+GDC</td><td>Female</td><td>Caucasian</td><td class="num">9</td><td class="num">48.33</td><td class="num">43.27 to 53.39</td></tr><tr><td class="item">CT+GDC</td><td>Male</td><td>Caucasian</td><td class="num">33</td><td class="num">48.22</td><td class="num">45.58 to 50.87</td></tr><tr><td class="item">SE+GDC</td><td>Male</td><td>Non-Caucasian</td><td class="num">36</td><td class="num">47.08</td><td class="num">44.55 to 49.61</td></tr><tr><td class="item">SE+GDC</td><td>Male</td><td>Caucasian</td><td class="num">29</td><td class="num">47.08</td><td class="num">44.26 to 49.90</td></tr><tr class="tag-row"><td class="item">CT+GDC</td><td>Female</td><td>Non-Caucasian</td><td class="num">10</td><td class="num">43.43</td><td class="num">38.63 to 48.23</td></tr>
+    </tbody>
+  </table></div>
+  <p>Read the intervals rather than the ordering. The cells at the extremes have intervals
+  five points wide in each direction, and they overlap most of the middle of the table. The
+  ordering is not stable information.</p>
+  <p>There is also a multiplicity problem that no single p-value reflects. Two timepoints,
+  three model specifications, sixteen cells and a set of pairwise contrasts is a large family
+  of tests, and the subgroup result is the most extreme cell in that family. Selecting the
+  largest gap from sixteen cells and then quoting its p-value overstates the evidence by an
+  amount the p-value does not show.</p>
+  <div class="note">
+    <p>The honest reading is that this is hypothesis-generating. If the interaction between
+    treatment and patient characteristics matters, it needs a study designed to test it, with
+    subgroups sized in advance.</p>
+  </div>
+</section>
+
+<section>
+  <h2>5. What this analysis supports</h2>
+  <p>Adding individual drug counselling to group counselling was associated with better
+  behaviour scores at three months. That association is not present at six months. Baseline
+  severity predicts outcome more strongly than treatment assignment at both timepoints.</p>
+  <p>What it does not support: any claim that one therapy works better for a particular
+  gender or racial group. The cells are too small, they were selected after the fact, and the
+  intervals overlap.</p>
+  <p>What it cannot address: whether the month 3 advantage faded, or whether the patients
+  measured at month 6 were simply different. Answering that needs the longitudinal model
+  applied to a defined analysis population with the missingness handled explicitly, rather
+  than two independent cross-sections.</p>
+</section>
+
+<section>
+  <h2>6. How this was computed</h2>
+  <p>Every figure is computed from the trial data with pandas and statsmodels, and the
+  published models reproduce exactly: R&sup2; of 0.343 and 0.252, F of 37.45 and
+  27.34, treatment p of .0110 and .2580. The adjusted means in section 4 reproduce
+  the values in the original write-up to two decimal places.</p>
+  <p>The trial data is restricted and is not in this repository. Aggregate results are
+  written to <code>tools/derived/</code>, which is committed, so every page rebuilds without
+  it. See the <a href="code.html">code page</a>.</p>
+</section>
+
+</div></main>
+<footer class="site"><div class="wrap">
+  <p>Analysis and site by John Fisher. Data from the NIDA Collaborative Cocaine Treatment Study,
+     used under its terms and not redistributed.</p>
+</div></footer>
+</body>
+</html>
