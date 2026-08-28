@@ -19,8 +19,7 @@ This is the section that matters most, and it is stricter than either previous s
 `../source/finalcoke.sas7bdat` is **patient-level data from a real clinical trial**: 2,697
 rows across 487 patients, 76 columns. It contains, among other things:
 
-- `PATNO`, a per-patient identifier, and `SITE` / `SITES` naming the actual treating
-  institutions (MGH, McLean, Penn, WPIC, brookside)
+- a per-patient identifier, and two columns naming the actual treating institutions
 - `AGE` in years, plus `GENDER`, `RACE`, `MAR_STAT`, `JOB`, `EDUCATE`
 - psychiatric measures including `BDI`, `BAI`, `GSI`, `SIGHD17`, `HAM27`
 - **suicidality items** (`SUIPU`, `SUIPR`, and their baseline counterparts)
@@ -29,8 +28,12 @@ rows across 487 patients, 76 columns. It contains, among other things:
 
 **Never commit this file, in any form.** Not the `.sas7bdat`, not a CSV of it, not an
 extract, not a de-identified subset, not a "just the columns we model" version. A named
-treatment site plus age plus gender plus race is a re-identification route on its own, and
-the clinical content is about as sensitive as health data gets.
+treatment site plus age in years plus gender plus race is a re-identification route on its
+own, and the clinical content is about as sensitive as health data gets.
+
+Do not reproduce the site names, the identifier column, or the variable dictionary in this
+repository either. Describing the shape of the data is enough to explain why it cannot be
+shared; enumerating it is not necessary and works against the point.
 
 **This data is almost certainly under a data use agreement.** NIDA Collaborative Cocaine
 Treatment Study data is distributed through NIDA Data Share and ICPSR under terms that
