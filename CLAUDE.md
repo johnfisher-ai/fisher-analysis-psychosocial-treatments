@@ -1,10 +1,148 @@
 # fisher-analysis-psychosocial-treatments
 
-<!-- Replace this line with one or two sentences: what this project is and what the
-     deliverable actually is. Be concrete. "A 40-page HTML guide to X, published to
-     GitHub Pages" beats "a documentation project". -->
+Statistical analysis of psychosocial treatments for cocaine dependence, using data from the
+**NIDA Collaborative Cocaine Treatment Study**. Originally a graduate final project for
+STA513, presented December 9, 2025.
+
+487 patients were randomized to one of four treatment arms and followed monthly. The
+analysis compares the arms on the Addiction Recovery Scale behaviour subscale
+(`BEH_ARS`) using ANCOVA adjusted for baseline, tests gender and race interactions, and
+fits a mixed-effects model across months 3 and 6.
 
 **Author: John Fisher.** Repo: `johnfisher-ai/fisher-analysis-psychosocial-treatments`.
+
+---
+
+## 1. The data must never enter this repository
+
+This is the section that matters most, and it is stricter than either previous study.
+
+`../source/finalcoke.sas7bdat` is **patient-level data from a real clinical trial**: 2,697
+rows across 487 patients, 76 columns. It contains, among other things:
+
+- `PATNO`, a per-patient identifier, and `SITE` / `SITES` naming the actual treating
+  institutions (MGH, McLean, Penn, WPIC, brookside)
+- `AGE` in years, plus `GENDER`, `RACE`, `MAR_STAT`, `JOB`, `EDUCATE`
+- psychiatric measures including `BDI`, `BAI`, `GSI`, `SIGHD17`, `HAM27`
+- **suicidality items** (`SUIPU`, `SUIPR`, and their baseline counterparts)
+- substance use (`DAYSUSED`, `M0COC30`, `M0ALU30`, `CRACK`) and Addiction Severity Index
+  subscales including legal (`LEG_SUB`) and psychiatric (`PSY_SUB`) problems
+
+**Never commit this file, in any form.** Not the `.sas7bdat`, not a CSV of it, not an
+extract, not a de-identified subset, not a "just the columns we model" version. A named
+treatment site plus age plus gender plus race is a re-identification route on its own, and
+the clinical content is about as sensitive as health data gets.
+
+**This data is almost certainly under a data use agreement.** NIDA Collaborative Cocaine
+Treatment Study data is distributed through NIDA Data Share and ICPSR under terms that
+restrict redistribution. Before publishing anything beyond aggregate results, check the
+agreement that governs this copy. If its terms are unknown, treat redistribution as
+prohibited.
+
+**Aggregate results are the publishable product.** Model output, least-squares means, test
+statistics and plots of fitted values are fine. Anything that could return a row is not.
+
+### The specific trap in the existing program
+
+`JohnFisher_Final_Project.sas` contains two `proc print` statements that would print 30
+patient rows each. **Both are commented out**, and the executed output carries no patient
+rows: `PATNO` appears once in 83 pages, as a `PROC MIXED` Subject Effect label. If either
+is ever uncommented, the resulting output is not publishable. Check before committing any
+new output, on every page, not just the first.
+
+---
+
+## 2. What can be published
+
+Everything here is John Fisher's own work and carries no third-party copyright, unlike the
+previous study.
+
+| Item | Publish? |
+|---|---|
+| `JohnFisher_Final_Project.sas` | Yes, after the `LIBNAME` path is parameterised |
+| `JohnFisher-Final-Project-STA513-Output.pdf` (83 pages) | Yes, verified aggregate-only |
+| `John Fisher Analysis of Psychosocial Treatments.pdf` (23 pages) | Yes, his presentation |
+| `#1 Analysis of Psychosocial Treatments.pptx` | Yes, the source deck |
+| `finalcoke.sas7bdat` | **Never** |
+
+The `LIBNAME` currently reads
+`\\apporto.com\dfs\WCUPA\Users\0068114_wcupa\Desktop\STA513`, which contains a WCU
+account identifier and resolves nowhere else. Parameterise it before committing, the way
+`fisher-measure-ai-nursing-study` did with `&datapath.`.
+
+The executed output and program-listing PDFs were printed from that desktop, so check them
+for the account ID in page footers and in PDF metadata, not just in the body text. Both
+previous studies had it in exactly those places.
+
+---
+
+## 3. The design
+
+| | |
+|---|---|
+| Source | NIDA Collaborative Cocaine Treatment Study |
+| Patients | 487, randomized |
+| Arms | IDC+GDC, CT+GDC, SE+GDC, GDC |
+| Timepoints | Monthly, 0 to 6; analysis focuses on months 3 and 6 |
+| Outcome | `BEH_ARS`, Addiction Recovery Scale behaviour subscale |
+| Covariate | `ps_BEH_ARS`, the baseline score |
+| Moderators tested | `GENDER`, `RACE`, and their interactions with treatment |
+
+IDC is individual drug counselling, CT cognitive therapy, SE supportive-expressive therapy,
+and GDC group drug counselling, which every arm receives.
+
+---
+
+## 4. What the analysis found, and what to check
+
+From the existing write-up. Verify each against the data before repeating it.
+
+- **Month 3:** treatment affected the score (p = .0110); IDC+GDC was the main driver
+  (p = .0038). The ANCOVA explained 34.3% of variance.
+- **Month 6:** treatment no longer had an overall effect (p = .2580).
+- **A gender interaction appears at month 6 but not month 3:** women in CT+GDC scored
+  significantly lower (p = .0108 in the three-way model, about 9.8 points below reference).
+- Gender and race main effects were not significant at either timepoint.
+- The mixed-effects model across months 3 and 6 found an overall treatment difference
+  (p = .0415).
+
+Things worth establishing before any of this reaches a write-up:
+
+- **The month 3 to month 6 reversal is the interesting result, and the fragile one.**
+  A treatment effect that disappears and a subgroup effect that appears both need
+  attention, not just reporting. Is the month 6 sample the same patients as month 3?
+  Attrition in a six-month addiction trial is usually substantial and rarely random.
+- **State the n at every timepoint.** The output shows N = 294 residuals at month 3 and
+  N = 331 at month 6 against 487 randomized, which needs explaining. Differing n between
+  timepoints is itself a finding.
+- **Cross-sectional ANCOVA at two timepoints, plus a mixed model, plus two- and three-way
+  interactions, plus slices and LS-means contrasts** is a large family of tests. The
+  subgroup finding at month 6 emerged from that family. Either correct, or state plainly
+  that subgroup results are exploratory and hypothesis-generating.
+- **A three-way interaction on 487 patients split across four arms, two genders and two
+  race categories** puts very few patients in some cells. Report the cell sizes alongside
+  the LS means, or the reader cannot judge them.
+- The write-up notes a normality violation at month 6 with a Box-Cox lambda of 1. Say what
+  was concluded and why no transformation followed.
+- `RACE` is coded Caucasian versus non-Caucasian. That is what the data supports, but it
+  collapses distinct groups, and any finding by race should say so rather than imply more
+  resolution than exists.
+
+---
+
+## 5. What this repository should publish
+
+Following the shape of the previous two studies:
+
+- **Overview** — the trial, the four arms, the outcome, and the headline result.
+- **The analysis** — ANCOVA at both timepoints with effect sizes and intervals, the
+  interaction models with cell sizes, the mixed model, assumption checks, and an explicit
+  treatment of the multiplicity created by the subgroup analyses.
+- **The code** — the SAS program with the path parameterised, and a Python notebook.
+  **The notebook cannot embed the data.** Unlike the VR study, it will need either a
+  synthetic dataset calibrated to published aggregates, or a documented path for a reader
+  who has their own authorised copy.
+- **The presentation** — the original deck, which is publishable as-is.
 
 ---
 

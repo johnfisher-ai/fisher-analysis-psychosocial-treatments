@@ -15,3 +15,7 @@ venv/
 
 # Claude workspace settings live above the repo, but ignore them if they ever land here
 .claude/settings.local.json
+
+# Clinical trial data. Never commit, in any form.
+*.sas7bdat
+finalcoke*
