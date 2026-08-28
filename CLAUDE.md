@@ -1,8 +1,7 @@
 # fisher-analysis-psychosocial-treatments
 
-Statistical analysis of psychosocial treatments for cocaine dependence, using data from the
-**NIDA Collaborative Cocaine Treatment Study**. Originally a graduate final project for
-STA513, presented December 9, 2025.
+**Analysis of Psychosocial Treatments for Cocaine Dependence**, using data from the
+**NIDA Collaborative Cocaine Treatment Study**. Analysis dated December 9, 2025.
 
 487 patients were randomized to one of four treatment arms and followed monthly. The
 analysis compares the arms on the Addiction Recovery Scale behaviour subscale
@@ -44,7 +43,7 @@ statistics and plots of fitted values are fine. Anything that could return a row
 
 ### The specific trap in the existing program
 
-`JohnFisher_Final_Project.sas` contains two `proc print` statements that would print 30
+The source SAS program contains two `proc print` statements that would print 30
 patient rows each. **Both are commented out**, and the executed output carries no patient
 rows: `PATNO` appears once in 83 pages, as a `PROC MIXED` Subject Effect label. If either
 is ever uncommented, the resulting output is not publishable. Check before committing any
@@ -59,16 +58,46 @@ previous study.
 
 | Item | Publish? |
 |---|---|
-| `JohnFisher_Final_Project.sas` | Yes, after the `LIBNAME` path is parameterised |
-| `JohnFisher-Final-Project-STA513-Output.pdf` (83 pages) | Yes, verified aggregate-only |
+| The SAS program | Yes, after the header, `title` and `LIBNAME` are cleaned. See below |
+| The executed SAS output (83 pages) | Yes, verified aggregate-only. **Rename on copy**, see below |
 | `John Fisher Analysis of Psychosocial Treatments.pdf` (23 pages) | Yes, his presentation |
 | `#1 Analysis of Psychosocial Treatments.pptx` | Yes, the source deck |
 | `finalcoke.sas7bdat` | **Never** |
 
-The `LIBNAME` currently reads
-`\\apporto.com\dfs\WCUPA\Users\0068114_wcupa\Desktop\STA513`, which contains a WCU
-account identifier and resolves nowhere else. Parameterise it before committing, the way
-`fisher-measure-ai-nursing-study` did with `&datapath.`.
+### Name everything for the study, not for how it was produced
+
+Refer to this work only as **Analysis of Psychosocial Treatments for Cocaine Dependence**.
+No reference to a course, a course code, a final project or an assignment belongs anywhere
+in this repository or on the site: not in the README, the About text, the social cards, any
+page, the notebook, commit messages, or file names.
+
+Several files in `../source/` carry such references in their names, and one carries it in
+its text. Rename on the way in and check the contents:
+
+| Source | Committed as |
+|---|---|
+| the SAS program | `sas/psychosocial_treatments_analysis.sas` |
+| the executed SAS output PDF | `output/psychosocial_treatments_results.pdf` |
+| the analysis presentation PDF | `docs/analysis_of_psychosocial_treatments.pdf` |
+| the presentation deck | `docs/analysis_of_psychosocial_treatments.pptx` |
+| the program-listing PDF | **not committed.** Redundant once the `.sas` is in the repo, and its text carries the reference |
+
+Three edits are needed inside the SAS program itself, at the top:
+
+- the header comment on line 2
+- the `title` statement on line 3. This one matters most: a `title` prints on **every page
+  of the output**. It is overridden before any output is produced in the current program,
+  which is why the executed PDF is clean, but a re-run after any edit could surface it.
+- the `LIBNAME` on line 10, which contains a WCU account identifier, resolves nowhere else,
+  and ends in a directory named for the course. Parameterise it the way
+  `fisher-measure-ai-nursing-study` did with `&datapath.`.
+
+Before committing, grep the staged tree for the course code and for "final project". The
+answer should be nothing.
+
+Check the PDFs for the account identifier in page footers and in PDF metadata, not just in
+body text. Both previous studies had it in exactly those places, and both needed the
+metadata rewritten as well as the footers redacted.
 
 The executed output and program-listing PDFs were printed from that desktop, so check them
 for the account ID in page footers and in PDF metadata, not just in the body text. Both
