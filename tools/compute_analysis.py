@@ -123,6 +123,20 @@ def main():
             three_significant=sig3,
         ))
 
+    # ---- descriptives: the distribution behind every model ----
+    R["descriptives"] = []
+    for m in MONTHS:
+        d = month_frame(df, m)
+        for a, g in d.groupby("arm"):
+            q = g[OUTCOME].quantile([.25, .5, .75])
+            R["descriptives"].append(dict(
+                month=m, arm=a, n=int(len(g)),
+                mean=round(float(g[OUTCOME].mean()), 2),
+                sd=round(float(g[OUTCOME].std(ddof=1)), 2),
+                q1=float(q[.25]), median=float(q[.5]), q3=float(q[.75]),
+                lo=float(g[OUTCOME].min()), hi=float(g[OUTCOME].max()),
+                base_mean=round(float(g[BASELINE].mean()), 2)))
+
     DERIVED.mkdir(parents=True, exist_ok=True)
     json.dump(R, open(DERIVED / "analysis.json", "w"), indent=1)
 

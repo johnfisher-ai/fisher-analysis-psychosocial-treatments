@@ -59,7 +59,28 @@
 </section>
 
 <section>
-  <h2>2. The primary comparison</h2>
+  <h2>2. What the data looks like before modelling</h2>
+  <p>Before any model, it is worth seeing the distributions. Scores are wide and heavily
+  overlapping in every arm, which is the honest starting picture: whatever treatment does
+  here, it does not separate the groups cleanly.</p>
+  <figure><div class="figbox">{f5}</div>
+    <figcaption>Figure 2. Behaviour score by arm at both timepoints. Diamond is the mean, line the median.</figcaption></figure>
+  <div class="scroll"><table class="stats">
+    <caption>Descriptive statistics for the outcome, by arm and timepoint.</caption>
+    <thead><tr><th class="num">Month</th><th>Arm</th><th class="num">n</th><th class="num">Mean</th>
+      <th class="num">SD</th><th class="num">Median</th><th class="num">IQR</th><th class="num">Range</th></tr></thead>
+    <tbody>
+{desc_rows}
+    </tbody>
+  </table></div>
+  <p>Two things stand out. IDC+GDC has the highest mean at month 3 and the ordering is
+  visible, but the boxes overlap almost entirely, so the effect that follows is a shift in
+  the middle of wide distributions rather than a separation of groups. And by month 6 even
+  that ordering has largely gone.</p>
+</section>
+
+<section>
+  <h2>3. The primary comparison</h2>
   <p>Each timepoint is analysed by ANCOVA: outcome on treatment arm, adjusted for the
   patient's own baseline score. Differences below are against group drug counselling alone.</p>
   <div class="scroll"><table class="stats">
@@ -78,7 +99,7 @@
 </section>
 
 <section>
-  <h2>3. Assumptions, and a check that was run on the wrong model</h2>
+  <h2>4. Assumptions, and a check that was run on the wrong model</h2>
   <p>The original analysis tested residual normality and found a violation at month 6, then
   investigated a Box-Cox transformation and concluded none was needed. Reproducing that
   turned up something worth reporting.</p>
@@ -86,7 +107,7 @@
   model actually reported includes the baseline covariate. Those are different models with
   different residuals, and the assumption belongs to the model you report.</p>
   <figure><div class="figbox">{f4}</div>
-    <figcaption>Figure 2. Shapiro-Wilk p for each set of residuals. Only the model without the covariate rejects.</figcaption></figure>
+    <figcaption>Figure 3. Shapiro-Wilk p for each set of residuals. Only the model without the covariate rejects.</figcaption></figure>
   <p>At month 6 the residuals of the treatment-only model reject normality (p = {m6_sw_noc}),
   while the residuals of the reported ANCOVA do not (p = {m6_sw_anc}). At month 3 neither
   rejects ({m3_sw_noc} and {m3_sw_anc}). So the violation that prompted the transformation
@@ -103,12 +124,12 @@
 </section>
 
 <section>
-  <h2>4. Subgroups, and how much weight they hold</h2>
+  <h2>5. Subgroups, and how much weight they hold</h2>
   <p>The analysis also tested whether treatment effects depend on gender and race, through
   two-way and three-way interaction models. A striking difference appears at month 6, and it
   needs its denominators attached.</p>
   <figure><div class="figbox">{f3}</div>
-    <figcaption>Figure 3. All {n_cells} subgroup cells at month 6, with the number of patients in each.</figcaption></figure>
+    <figcaption>Figure 4. All {n_cells} subgroup cells at month 6, with the number of patients in each.</figcaption></figure>
   <p>The highest adjusted mean is {ls_hi_arm} at {ls_hi}, the lowest is {ls_lo_arm} at
   {ls_lo}, both among non-Caucasian women. That is a gap of {ls_gap} points, which would be
   a large treatment effect if it were real.</p>
@@ -140,13 +161,84 @@
 </section>
 
 <section>
-  <h2>5. What this analysis supports</h2>
+  <h2>6. The recommendation, and how it was reached</h2>
+  <p>The original analysis closed with a specific recommendation: <strong>assign
+  non-Caucasian women to IDC+GDC</strong>. Because that is a clinical recommendation about
+  a named group of patients, the chain of reasoning behind it deserves to be laid out in
+  full rather than summarised.</p>
+
+  <h3>The chain</h3>
+  <div class="pipe">
+    <div class="step"><span class="n">1</span><div><strong>The overall month 6 model showed nothing</strong>
+      <p>Treatment had no detectable effect on its own (p = {m6_txp}).</p></div></div>
+    <div class="step"><span class="n">2</span><div><strong>A three-way model split the sample by gender and race</strong>
+      <p>Sixteen cells from {m6_n} patients.</p></div></div>
+    <div class="step"><span class="n">3</span><div><strong>Two cells sat at the extremes</strong>
+      <p>Among non-Caucasian women, IDC+GDC gave the highest adjusted mean in the whole
+      table ({ncf_idc}) and CT+GDC the lowest ({ncf_ct}).</p></div></div>
+    <div class="step"><span class="n">4</span><div><strong>The gap was read as a treatment effect</strong>
+      <p>A {ls_gap}-point difference, which became the recommendation.</p></div></div>
+  </div>
+
+  <h3>The evidence, in full</h3>
+  <p>Here is every arm for that subgroup, which is the comparison a treatment decision
+  actually needs.</p>
+  <div class="scroll"><table class="stats">
+    <caption>Non-Caucasian women at month 6, all four arms. Adjusted means with 95% intervals.</caption>
+    <thead><tr><th>Arm</th><th class="num">n</th><th class="num">Adjusted mean</th>
+      <th class="num">95% CI</th></tr></thead>
+    <tbody>
+{ncf_rows}
+    </tbody>
+  </table></div>
+
+  <p><strong>The IDC+GDC versus CT+GDC difference is real within this subgroup.</strong>
+  Those two intervals do not overlap, so the comparison that generated the recommendation is
+  not noise.</p>
+
+  <p><strong>The comparison a treatment decision turns on is different.</strong> Nobody
+  chooses between IDC+GDC and CT+GDC in a vacuum; the question is whether adding individual
+  drug counselling beats the standard care every patient already receives. Against group
+  drug counselling alone, IDC+GDC gives {ncf_idc} against {ncf_gdc}, and those intervals
+  overlap substantially. On this evidence, IDC+GDC is not distinguishable from standard care
+  for this subgroup.</p>
+
+  <p>So the finding supports a narrower statement than the recommendation makes:
+  <em>cognitive therapy appears to do worse than the alternatives for non-Caucasian women in
+  this sample</em>. That is worth investigating. It is not the same as establishing that
+  individual drug counselling should be assigned to them.</p>
+
+  <h3>Three further reasons for caution</h3>
+  <p><strong>The numbers behind it are small.</strong> {ncf_idc_n} patients in the IDC+GDC
+  cell, {ncf_ct_n} in CT+GDC, {ncf_gdc_n} in the reference. Losing or gaining two or three
+  patients would move these means noticeably.</p>
+  <p><strong>The cells were chosen after seeing them.</strong> The highest and lowest of
+  sixteen cells will differ substantially even when nothing is going on, simply because they
+  are the extremes. A p-value computed on a comparison selected for being extreme does not
+  mean what it appears to mean, and no correction was applied.</p>
+  <p><strong>It did not replicate across timepoints.</strong> The same subgroup at month 3
+  had the highest adjusted mean too, and the original analysis records that it was not
+  statistically significant there. A subgroup effect that appears at one timepoint and not
+  the other, inside a null overall result, is the pattern one expects from chance.</p>
+
+  <div class="note">
+    <p><strong>What the recommendation is, and is not.</strong> It is a reasonable hypothesis
+    generated by an exploratory analysis, and worth a study designed to test it, with
+    subgroups sized in advance and the comparison specified before the data is seen.</p>
+    <p>It is not a basis for assigning treatment by race and gender. That would need
+    replication in an independent sample, a prespecified comparison against standard care
+    rather than against the worst-performing arm, and cells large enough to estimate the
+    effect rather than merely rank it.</p>
+  </div>
+</section>
+
+<section>
+  <h2>7. What this analysis supports</h2>
   <p>Adding individual drug counselling to group counselling was associated with better
   behaviour scores at three months. That association is not present at six months. Baseline
   severity predicts outcome more strongly than treatment assignment at both timepoints.</p>
-  <p>What it does not support: any claim that one therapy works better for a particular
-  gender or racial group. The cells are too small, they were selected after the fact, and the
-  intervals overlap.</p>
+  <p>What it does not support: assigning treatment by gender or race. The subgroup signal in
+  section 6 is worth following up and is not strong enough to act on.</p>
   <p>What it cannot address: whether the month 3 advantage faded, or whether the patients
   measured at month 6 were simply different. Answering that needs the longitudinal model
   applied to a defined analysis population with the missingness handled explicitly, rather
@@ -154,7 +246,7 @@
 </section>
 
 <section>
-  <h2>6. How this was computed</h2>
+  <h2>8. How this was computed</h2>
   <p>Every figure is computed from the trial data with pandas and statsmodels, and the
   published models reproduce exactly: R&sup2; of {m3_r2} and {m6_r2}, F of {m3_F} and
   {m6_F}, treatment p of {m3_txp} and {m6_txp}. The adjusted means in section 4 reproduce

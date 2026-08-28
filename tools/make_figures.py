@@ -83,7 +83,46 @@ def fig_normality():
     s.append(T(gx, TOP - 22, ".05", "ax", "middle"))
     return "\n".join(s) + "\n</svg>"
 
+def fig_boxes():
+    """Box plots of the outcome by arm at both timepoints, the descriptive view."""
+    D = A["descriptives"]
+    W, H = 800, 330
+    L, R_, TOP, B = 60, 24, 66, 58
+    lo, hi = 20, 72
+    x0, x1, y0, y1 = L, W - R_, H - B, TOP
+    Y = lambda v: y0 - (v - lo) / (hi - lo) * (y0 - y1)
+    arms = ["IDC+GDC", "CT+GDC", "SE+GDC", "GDC"]
+    slot = (x1 - x0) / len(arms)
+    s = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-label="Outcome distribution by arm and month">',
+         T(0, 16, "Behaviour score by arm, at both timepoints", "ttl"),
+         T(0, 33, "Box shows the middle half, line the median, diamond the mean, whiskers the range.", "sub"),
+         f'<rect x="{x1-118}" y="7" width="10" height="10" rx="2" class="m1f"/>{T(x1-104,16,"Month 3","leg")}',
+         f'<rect x="{x1-52}" y="7" width="10" height="10" rx="2" class="m2f"/>{T(x1-38,16,"Month 6","leg")}']
+    for v in range(20, 73, 10):
+        s.append(f'<line class="grid" x1="{x0}" y1="{Y(v):.1f}" x2="{x1}" y2="{Y(v):.1f}"/>')
+        s.append(T(x0 - 8, Y(v) + 4, v, "ax", "end"))
+    for i, arm in enumerate(arms):
+        cx = x0 + i * slot + slot / 2
+        s.append(T(cx, y0 + 20, arm, "ax", "middle"))
+        n3 = next(x for x in D if x["month"] == 3 and x["arm"] == arm)["n"]
+        n6 = next(x for x in D if x["month"] == 6 and x["arm"] == arm)["n"]
+        s.append(T(cx, y0 + 35, f"n = {n3} / {n6}", "ax", "middle"))
+        for j, (m, cls) in enumerate(((3, "m1f"), (6, "m2f"))):
+            r = next(x for x in D if x["month"] == m and x["arm"] == arm)
+            bx = cx - 26 + j * 28
+            s.append(f'<line class="axis" x1="{bx+9:.1f}" y1="{Y(r["lo"]):.1f}" x2="{bx+9:.1f}" y2="{Y(r["hi"]):.1f}"/>')
+            s.append(f'<rect class="{cls}" x="{bx:.1f}" y="{Y(r["q3"]):.1f}" width="18" '
+                     f'height="{Y(r["q1"])-Y(r["q3"]):.1f}" rx="2" opacity="0.85"/>')
+            # median in the page background colour so it reads against the filled box
+            s.append(f'<line x1="{bx:.1f}" y1="{Y(r["median"]):.1f}" x2="{bx+18:.1f}" '
+                     f'y2="{Y(r["median"]):.1f}" stroke="var(--bg)" stroke-width="2"/>')
+            s.append(f'<circle cx="{bx+9:.1f}" cy="{Y(r["mean"]):.1f}" r="3.2" class="m3"/>')
+    s.append(f'<line class="axis" x1="{x0}" y1="{y0}" x2="{x1}" y2="{y0}"/>')
+    s.append(T(14, (y0 + y1) / 2, "", "ax", "middle"))
+    s.append(f'<text class="ax" transform="rotate(-90 16 {(y0+y1)/2:.0f})" x="16" y="{(y0+y1)/2:.0f}" text-anchor="middle">Behaviour score</text>')
+    return "\n".join(s) + "\n</svg>"
+
 if __name__ == "__main__":
-    for n, fn in [("f1", fig_arms), ("f2", fig_attrition), ("f3", fig_lsmeans), ("f4", fig_normality)]:
+    for n, fn in [("f1", fig_arms), ("f2", fig_attrition), ("f3", fig_lsmeans), ("f4", fig_normality), ("f5", fig_boxes)]:
         svg = fn(); (DERIVED / f"{n}.svg").write_text(svg)
         print(f"  {n}.svg  {len(svg):6d} chars")

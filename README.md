@@ -31,6 +31,11 @@ mixed-effects model across both timepoints.
 At month 6 they do not (p = .2580). Baseline severity predicts outcome more strongly than
 treatment assignment at both timepoints.
 
+The original analysis closed by recommending that non-Caucasian women be assigned to
+IDC+GDC. The site sets out how that recommendation was reached and what the evidence
+supports: the cell comparison behind it is real, but IDC+GDC is not distinguishable from
+standard care in that subgroup, and the cells hold ten to fourteen patients.
+
 ---
 
 ## What is in this repository

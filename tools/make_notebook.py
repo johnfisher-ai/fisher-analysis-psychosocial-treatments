@@ -150,6 +150,25 @@ for m in (3, 6):
                   f"{f.params[k]:+6.2f}  [{ci.loc[k,0]:6.2f}, {ci.loc[k,1]:6.2f}]  p={f.pvalues[k]:.4f}")
     print()""")
 
+    md("""## Part 3b. Look at the distributions first
+
+A model summarises. Before trusting the summary, see the spread. Wide, overlapping
+distributions mean any treatment effect is a shift in the middle of noisy data rather than a
+separation of groups.""")
+    co("""fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+for ax, m in zip(axes, (3, 6)):
+    d = timepoint(df, m)
+    order = ["IDC+GDC", "CT+GDC", "SE+GDC", "GDC"]
+    ax.boxplot([d[d.arm == a].BEH_ARS.values for a in order], showmeans=True)\n    ax.set_xticks(range(1, len(order) + 1)); ax.set_xticklabels(order, fontsize=8)
+    ax.set_title(f"Month {m}"); ax.grid(axis="y", alpha=.3)
+axes[0].set_ylabel("BEH_ARS")
+plt.tight_layout(); plt.show()
+
+for m in (3, 6):
+    d = timepoint(df, m)
+    print(f"month {m}:")
+    print(d.groupby("arm").BEH_ARS.agg(["count", "mean", "std", "median", "min", "max"]).round(2))\n    print()""")
+
     md("""## Part 4. Assumptions, tested on the right model
 
 An assumption belongs to the model you report. Testing residuals from a *different* model,
@@ -200,6 +219,29 @@ ax.set_yticks(y)
 ax.set_yticklabels([f"{r.arm} {r.gender[:1]} {r.race[:9]} (n={r.n})" for r in c.itertuples()], fontsize=8)
 ax.set_xlabel("adjusted behaviour score"); ax.set_title("Every subgroup cell, with its interval")
 plt.tight_layout(); plt.show()""")
+
+    md("""## Part 6. Before recommending anything from a subgroup
+
+The original analysis concluded with a recommendation to assign non-Caucasian women to
+IDC+GDC. The cell comparison behind it is real, but the comparison a treatment decision
+needs is against **standard care**, not against the worst-performing arm. Print all four.""")
+    co("""m = 6
+d = timepoint(df, m).dropna(subset=["gender", "race"])
+three = smf.ols(f"BEH_ARS ~ C(arm, Treatment('{REF}'))*C(gender)*C(race) + ps_BEH_ARS", data=d).fit()
+
+print("Non-Caucasian women at month 6, every arm:\\n")
+for arm in ["IDC+GDC", "SE+GDC", "GDC", "CT+GDC"]:
+    X = pd.DataFrame({"arm": [arm], "gender": ["Female"], "race": ["Non-Caucasian"],
+                      "ps_BEH_ARS": [d.ps_BEH_ARS.mean()]})
+    pr = three.get_prediction(X).summary_frame(alpha=.05)
+    n = int(((d.arm == arm) & (d.gender == "Female") & (d.race == "Non-Caucasian")).sum())
+    tag = "  <- standard care" if arm == "GDC" else ""
+    print(f"  {arm:9s} n={n:2d}  adjusted mean {pr['mean'][0]:5.2f}  "
+          f"95% CI [{pr['mean_ci_lower'][0]:5.2f}, {pr['mean_ci_upper'][0]:5.2f}]{tag}")
+
+print("\\nAsk two questions of any subgroup recommendation:")
+print("  1. Does it beat STANDARD CARE, or only the worst alternative?")
+print("  2. How many patients are in each cell being compared?")""")
 
     md(f"""## What the real analysis found
 

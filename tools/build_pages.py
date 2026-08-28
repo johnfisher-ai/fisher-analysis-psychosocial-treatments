@@ -6,7 +6,7 @@ from sashl import highlight
 e = html.escape
 
 A = json.load(open(DERIVED / "analysis.json"))
-F = {n: (DERIVED / f"{n}.svg").read_text() for n in ["f1","f2","f3","f4"]}
+F = {n: (DERIVED / f"{n}.svg").read_text() for n in ["f1","f2","f3","f4","f5"]}
 REPO = "https://github.com/johnfisher-ai/fisher-analysis-psychosocial-treatments"
 M3 = next(a for a in A["ancova"] if a["month"] == 3)
 M6 = next(a for a in A["ancova"] if a["month"] == 6)
@@ -74,10 +74,34 @@ def ls_rows():
                 f'<td class="num">{c["lcl"]:.2f} to {c["ucl"]:.2f}</td></tr>')
     return out
 
+def desc_rows():
+    out = ""
+    for m in (3, 6):
+        for r in [d for d in A["descriptives"] if d["month"] == m]:
+            out += (f'<tr><td class="num">{m}</td><td class="item">{e(r["arm"])}</td>'
+                    f'<td class="num">{r["n"]}</td><td class="num">{r["mean"]:.2f}</td>'
+                    f'<td class="num">{r["sd"]:.2f}</td><td class="num">{r["median"]:.0f}</td>'
+                    f'<td class="num">{r["q1"]:.0f} to {r["q3"]:.0f}</td>'
+                    f'<td class="num">{r["lo"]:.0f} to {r["hi"]:.0f}</td></tr>')
+    return out
+
+def ncf_rows():
+    """The non-Caucasian female cells at month 6: the basis of the recommendation."""
+    cells = {(c["arm"], c["gender"], c["race"]): c for c in I6["lsmeans"]}
+    out = ""
+    for arm in ["IDC+GDC", "SE+GDC", "GDC", "CT+GDC"]:
+        c = cells[(arm, "Female", "Non-Caucasian")]
+        tag = ' class="tag-row"' if arm in ("IDC+GDC", "GDC") else ""
+        out += (f'<tr{tag}><td class="item">{e(arm)}{" (standard care)" if arm=="GDC" else ""}</td>'
+                f'<td class="num">{c["n"]}</td><td class="num">{c["lsmean"]:.2f}</td>'
+                f'<td class="num">{c["lcl"]:.2f} to {c["ucl"]:.2f}</td></tr>')
+    return out
+
 CTX = dict(
-    f1=F["f1"], f2=F["f2"], f3=F["f3"], f4=F["f4"],
+    f1=F["f1"], f2=F["f2"], f3=F["f3"], f4=F["f4"], f5=F["f5"],
     n_rand=A["n_randomized"], repo=REPO,
     ancova_rows=ancova_rows(), attrition_rows=attrition_rows(), ls_rows=ls_rows(),
+    desc_rows=desc_rows(), ncf_rows=ncf_rows(),
     m3_n=M3["n"], m3_r2=f'{M3["r2"]:.3f}', m3_F=f'{M3["F"]:.2f}', m3_txp=p(M3["tx_p"]),
     m6_n=M6["n"], m6_r2=f'{M6["r2"]:.3f}', m6_F=f'{M6["F"]:.2f}', m6_txp=p(M6["tx_p"]),
     m3_pct=f'{100*M3["n"]/A["n_randomized"]:.0f}', m6_pct=f'{100*M6["n"]/A["n_randomized"]:.0f}',
@@ -91,6 +115,12 @@ CTX = dict(
     cells_u10_m3=I3["n_cells_under10"], min_cell_m3=I3["min_cell"],
     sas_lines=len((SITE/"sas"/"psychosocial_treatments_analysis.sas").read_text().splitlines()),
     sas_source=highlight((SITE/"sas"/"psychosocial_treatments_analysis.sas").read_text()),
+    ncf_idc=f'{[c for c in I6["lsmeans"] if c["arm"]=="IDC+GDC" and c["gender"]=="Female" and c["race"]=="Non-Caucasian"][0]["lsmean"]:.2f}',
+    ncf_idc_n=[c for c in I6["lsmeans"] if c["arm"]=="IDC+GDC" and c["gender"]=="Female" and c["race"]=="Non-Caucasian"][0]["n"],
+    ncf_ct=f'{[c for c in I6["lsmeans"] if c["arm"]=="CT+GDC" and c["gender"]=="Female" and c["race"]=="Non-Caucasian"][0]["lsmean"]:.2f}',
+    ncf_ct_n=[c for c in I6["lsmeans"] if c["arm"]=="CT+GDC" and c["gender"]=="Female" and c["race"]=="Non-Caucasian"][0]["n"],
+    ncf_gdc=f'{[c for c in I6["lsmeans"] if c["arm"]=="GDC" and c["gender"]=="Female" and c["race"]=="Non-Caucasian"][0]["lsmean"]:.2f}',
+    ncf_gdc_n=[c for c in I6["lsmeans"] if c["arm"]=="GDC" and c["gender"]=="Female" and c["race"]=="Non-Caucasian"][0]["n"],
     colab=("https://colab.research.google.com/github/johnfisher-ai/"
            "fisher-analysis-psychosocial-treatments/blob/main/notebooks/psychosocial_treatments_analysis.ipynb"),
 )
