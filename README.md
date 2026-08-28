@@ -152,6 +152,20 @@ Every model on the site is recomputed independently in Python, with pandas and s
 The published figures reproduce exactly, and that cross-check is how the site's two
 methodological notes were found: the normality check having been run on a model without the
 covariate, and the subgroup gap resting on cells of ten and fourteen patients.
+---
+
+## License
+
+The **code** in this repository is released under the [MIT License](LICENSE): the SAS
+program, the Python notebook, and everything under `tools/` and `public/`.
+
+Not covered by that licence:
+
+- **The trial data.** It is not in this repository and is not redistributable. See
+  [Data availability](#data-availability).
+- **The presentation and slide deck** under `docs/`, and the executed output under
+  `output/`. These are the analyst's own work, shared for transparency rather than offered
+  for redistribution.
 
 ---
 
